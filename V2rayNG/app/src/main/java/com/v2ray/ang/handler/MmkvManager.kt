@@ -974,7 +974,6 @@ object MmkvManager {
 
     /** Returns (downloadBytes, uploadBytes) for the current session. */
     fun decodeSessionTraffic(): Pair<Long, Long> {
-        settingsStorage.checkForContentChanged()
         return settingsStorage.decodeLong(KEY_SESSION_DOWNLOAD_BYTES, 0L) to
             settingsStorage.decodeLong(KEY_SESSION_UPLOAD_BYTES, 0L)
     }
