@@ -22,9 +22,19 @@ import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.min
+
+/** Bytes consumed through the core (proxy + direct) since the current session started. */
+data class SessionTraffic(
+    val downloadBytes: Long = 0L,
+    val uploadBytes: Long = 0L,
+)
 
 object NotificationManager {
     private const val NOTIFICATION_ID = 1
@@ -38,13 +48,23 @@ object NotificationManager {
     private var mBuilder: NotificationCompat.Builder? = null
     private var speedNotificationJob: Job? = null
     private var mNotificationManager: NotificationManager? = null
+    private var sessionActive = false
+
+    private val _sessionTraffic = MutableStateFlow(SessionTraffic())
 
     /**
-     * Starts the speed notification.
-     * @param currentConfig The current profile configuration.
+     * Download/upload consumed since the service started. Accumulated here, in the
+     * single existing stats poller, because querying the core counters resets them:
+     * the UI must collect this flow instead of polling the core itself.
+     */
+    val sessionTraffic: StateFlow<SessionTraffic> = _sessionTraffic.asStateFlow()
+
+    /**
+     * Starts the traffic stats poller. It always runs while the core is up so the
+     * session totals stay correct; the speed text is only written to the
+     * notification when the speed preference is enabled.
      */
     fun startSpeedNotification() {
-        if (MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) != true) return
         if (speedNotificationJob != null || CoreServiceManager.isRunning() == false) return
 
         var lastZeroSpeed = false
@@ -63,6 +83,13 @@ object NotificationManager {
      */
     fun showNotification(currentConfig: ProfileItem?) {
         val service = getService() ?: return
+
+        // A fresh session starts with zeroed totals; a core reload while the
+        // session is already active keeps accumulating.
+        if (!sessionActive) {
+            sessionActive = true
+            _sessionTraffic.value = SessionTraffic()
+        }
 
         // Reset last query time to avoid querying stats too soon after showing the notification
         lastQueryTime = System.currentTimeMillis()
@@ -130,6 +157,8 @@ object NotificationManager {
      * Cancels the notification.
      */
     fun cancelNotification() {
+        sessionActive = false
+        _sessionTraffic.value = SessionTraffic()
         val service = getService() ?: return
         service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
 
@@ -263,10 +292,21 @@ object NotificationManager {
             }
         }
 
+        // Session totals: everything consumed through the core (proxy + direct;
+        // blocked outbounds were already excluded above).
+        _sessionTraffic.update { current ->
+            SessionTraffic(
+                downloadBytes = current.downloadBytes + proxyDownlink + directDownlink,
+                uploadBytes = current.uploadBytes + proxyUplink + directUplink,
+            )
+        }
+
         val proxyTotal = proxyUplink + proxyDownlink
         val directTotal = directUplink + directDownlink
         val zeroSpeed = proxyTotal + directTotal == 0L
-        if (!zeroSpeed || !lastZeroSpeed) {
+        val speedNotificationEnabled =
+            MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) == true
+        if (speedNotificationEnabled && (!zeroSpeed || !lastZeroSpeed)) {
             val text = StringBuilder()
             appendSpeedString(
                 text, AppConfig.TAG_PROXY,

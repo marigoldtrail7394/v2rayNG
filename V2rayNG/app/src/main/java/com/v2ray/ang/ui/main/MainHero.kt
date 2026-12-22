@@ -30,8 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,7 +38,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
+import com.v2ray.ang.extension.toTrafficString
+import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
 import kotlinx.coroutines.delay
@@ -66,14 +67,6 @@ fun MainHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        primary.copy(alpha = 0.14f),
-                        Color.Transparent
-                    )
-                )
-            )
             .padding(horizontal = 20.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -199,6 +192,41 @@ fun MainHero(
             }
         }
 
+        // Session traffic, accumulated by the notification stats poller (the
+        // only core-counter reader); collecting it here never resets counters.
+        val sessionTraffic by NotificationManager.sessionTraffic.collectAsStateWithLifecycle()
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HeroStatCard(
+                label = stringResource(R.string.x_download),
+                iconRes = R.drawable.ic_download_24dp,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = sessionTraffic.downloadBytes.toTrafficString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            HeroStatCard(
+                label = stringResource(R.string.x_upload),
+                iconRes = R.drawable.ic_upload_24dp,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = sessionTraffic.uploadBytes.toTrafficString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
         Spacer(Modifier.height(12.dp))
         Surface(
             modifier = Modifier
@@ -244,6 +272,7 @@ fun MainHero(
 private fun HeroStatCard(
     label: String,
     modifier: Modifier = Modifier,
+    iconRes: Int? = null,
     content: @Composable () -> Unit
 ) {
     Surface(
@@ -256,11 +285,22 @@ private fun HeroStatCard(
         )
     ) {
         Column(Modifier.padding(horizontal = 15.dp, vertical = 11.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (iconRes != null) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.size(5.dp))
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(Modifier.height(3.dp))
             content()
         }

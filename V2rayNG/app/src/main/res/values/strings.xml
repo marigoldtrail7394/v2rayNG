@@ -581,5 +581,7 @@
     <string name="x_servers">Servers</string>
     <string name="x_home">Home</string>
     <string name="x_more_actions">More actions</string>
+    <string name="x_download">Download</string>
+    <string name="x_upload">Upload</string>
 
 </resources>

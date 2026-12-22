@@ -580,5 +580,7 @@
     <string name="x_servers">سرورها</string>
     <string name="x_home">خانه</string>
     <string name="x_more_actions">کارهای بیشتر</string>
+    <string name="x_download">دانلود</string>
+    <string name="x_upload">آپلود</string>
 
 </resources>

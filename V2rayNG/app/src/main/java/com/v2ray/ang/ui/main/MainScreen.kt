@@ -1,14 +1,19 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -25,7 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.dto.entities.ProfileItem
@@ -51,6 +57,7 @@ fun MainScreen(
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var selectedTab by rememberSaveable { mutableStateOf(MainTab.Home) }
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var showDelAllConfirm by remember { mutableStateOf(false) }
@@ -154,7 +161,26 @@ fun MainScreen(
             )
         }
     ) {
+        // One petrol gradient behind the top bar and content, so the bar
+        // blends into the hero instead of sitting on a solid black band.
+        val primary = MaterialTheme.colorScheme.primary
+        val background = MaterialTheme.colorScheme.background
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to primary.copy(alpha = 0.20f),
+                            0.38f to primary.copy(alpha = 0.07f),
+                            0.72f to background,
+                            1f to background
+                        )
+                    )
+                )
+        ) {
         Scaffold(
+            containerColor = Color.Transparent,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 MainTopBar(
@@ -170,7 +196,10 @@ fun MainScreen(
                         onAction(MainAction.Search(""))
                         showSearch = false
                     },
-                    onSearchToggle = { show: Boolean -> showSearch = show },
+                    onSearchToggle = { show: Boolean ->
+                        showSearch = show
+                        if (show) selectedTab = MainTab.Servers
+                    },
                     onMenuClick = { scope.launch { drawerState.open() } },
                     onAction = onAction,
                     onMoreMenuAction = { action ->
@@ -180,7 +209,10 @@ fun MainScreen(
                             MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
                             MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
                             MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                            MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                            MainMoreMenuAction.LocateSelected -> {
+                                selectedTab = MainTab.Servers
+                                onAction(MainAction.LocateSelectedServer)
+                            }
                             MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
                             MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
                             MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
@@ -191,25 +223,33 @@ fun MainScreen(
             },
             bottomBar = {
                 MainBottomBar(
-                    onHomeClick = { onAction(MainAction.LocateSelectedServer) },
-                    onServersClick = { onAction(MainAction.LocateSelectedServer) },
+                    selectedTab = selectedTab,
+                    onHomeClick = { selectedTab = MainTab.Home },
+                    onServersClick = { selectedTab = MainTab.Servers },
                     onSettingsClick = { onNavigate(MainDestination.Settings) }
                 )
             },
             floatingActionButton = {},
         ) { innerPadding ->
-            val layoutDirection = LocalLayoutDirection.current
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                MainHero(
-                    uiState = uiState,
-                    displayText = displayText,
-                    onAction = onAction
-                )
+              if (selectedTab == MainTab.Home) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 24.dp)
+                ) {
+                    MainHero(
+                        uiState = uiState,
+                        displayText = displayText,
+                        onAction = onAction
+                    )
+                }
+              } else {
                 if (groups.isNotEmpty()) {
                     if (groups.size > 1) {
                         GroupTabBar(
@@ -261,12 +301,14 @@ fun MainScreen(
                                 start = 16.dp,
                                 top = 8.dp,
                                 end = 16.dp,
-                                bottom = 24.dp
+                                bottom = 32.dp
                             )
                         )
                     }
                 }
+              }
             }
+        }
         }
     }
 }
