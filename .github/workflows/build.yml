@@ -93,8 +93,8 @@ jobs:
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
         ./gradlew licenseFdroidReleaseReport
-        ./gradlew testPlaystoreReleaseUnitTest -PABI_FILTERS=arm64-v8a
-        ./gradlew assemblePlaystoreRelease -PABI_FILTERS=arm64-v8a
+        ./gradlew :app:testPlaystoreReleaseUnitTest -PABI_FILTERS=arm64-v8a
+        ./gradlew :app:assemblePlaystoreRelease -PABI_FILTERS=arm64-v8a
     
     - name: Upload arm64-v8a APK
       uses: actions/upload-artifact@v7
