@@ -163,18 +163,16 @@ fun MainScreen(
     ) {
         // One petrol gradient behind the top bar and content, so the bar
         // blends into the hero instead of sitting on a solid black band.
-        val primary = MaterialTheme.colorScheme.primary
-        val background = MaterialTheme.colorScheme.background
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to primary.copy(alpha = 0.20f),
-                            0.38f to primary.copy(alpha = 0.07f),
-                            0.72f to background,
-                            1f to background
+                            0f to Color(0xFF0B332C),
+                            0.35f to Color(0xFF07211C),
+                            0.72f to Color(0xFF04120F),
+                            1f to Color(0xFF030A08)
                         )
                     )
                 )

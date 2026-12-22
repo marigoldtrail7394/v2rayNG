@@ -22,19 +22,9 @@ import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.min
-
-/** Bytes consumed through the core (proxy + direct) since the current session started. */
-data class SessionTraffic(
-    val downloadBytes: Long = 0L,
-    val uploadBytes: Long = 0L,
-)
 
 object NotificationManager {
     private const val NOTIFICATION_ID = 1
@@ -50,14 +40,22 @@ object NotificationManager {
     private var mNotificationManager: NotificationManager? = null
     private var sessionActive = false
 
-    private val _sessionTraffic = MutableStateFlow(SessionTraffic())
+    // Session totals live here in the daemon process, the single core-stats
+    // poller (querying core counters resets them). They are published to the
+    // UI process through multi-process MMKV; an in-process flow would never
+    // reach the UI, which runs in a different process.
+    private var sessionDownloadBytes = 0L
+    private var sessionUploadBytes = 0L
 
-    /**
-     * Download/upload consumed since the service started. Accumulated here, in the
-     * single existing stats poller, because querying the core counters resets them:
-     * the UI must collect this flow instead of polling the core itself.
-     */
-    val sessionTraffic: StateFlow<SessionTraffic> = _sessionTraffic.asStateFlow()
+    private fun publishSessionTraffic() {
+        MmkvManager.encodeSessionTraffic(sessionDownloadBytes, sessionUploadBytes)
+    }
+
+    private fun resetSessionTraffic() {
+        sessionDownloadBytes = 0L
+        sessionUploadBytes = 0L
+        publishSessionTraffic()
+    }
 
     /**
      * Starts the traffic stats poller. It always runs while the core is up so the
@@ -88,7 +86,7 @@ object NotificationManager {
         // session is already active keeps accumulating.
         if (!sessionActive) {
             sessionActive = true
-            _sessionTraffic.value = SessionTraffic()
+            resetSessionTraffic()
         }
 
         // Reset last query time to avoid querying stats too soon after showing the notification
@@ -158,7 +156,7 @@ object NotificationManager {
      */
     fun cancelNotification() {
         sessionActive = false
-        _sessionTraffic.value = SessionTraffic()
+        resetSessionTraffic()
         val service = getService() ?: return
         service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
 
@@ -294,12 +292,9 @@ object NotificationManager {
 
         // Session totals: everything consumed through the core (proxy + direct;
         // blocked outbounds were already excluded above).
-        _sessionTraffic.update { current ->
-            SessionTraffic(
-                downloadBytes = current.downloadBytes + proxyDownlink + directDownlink,
-                uploadBytes = current.uploadBytes + proxyUplink + directUplink,
-            )
-        }
+        sessionDownloadBytes += proxyDownlink + directDownlink
+        sessionUploadBytes += proxyUplink + directUplink
+        publishSessionTraffic()
 
         val proxyTotal = proxyUplink + proxyDownlink
         val directTotal = directUplink + directDownlink

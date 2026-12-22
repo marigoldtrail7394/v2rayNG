@@ -2,6 +2,7 @@ package com.v2ray.ang.ui.main
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,6 +88,7 @@ fun MainTopBar(
             letterSpacing = 0.4.sp
         ),
         navigationIcon = {
+          Box(modifier = Modifier.padding(start = 12.dp)) {
             if (showSearch) {
                 GlassIconButton(
                     iconRes = R.drawable.ic_arrow_back_24dp,
@@ -98,6 +102,7 @@ fun MainTopBar(
                     onClick = onMenuClick
                 )
             }
+          }
         },
         actions = {
             Row(
@@ -110,7 +115,7 @@ fun MainTopBar(
                         contentDescription = stringResource(R.string.acc_search),
                         onClick = { onSearchToggle(true) }
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                 }
                 Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
                     GlassIconButton(
@@ -141,7 +146,7 @@ fun MainTopBar(
                         )
                     }
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
                     GlassIconButton(
                         iconRes = R.drawable.ic_more_vert_24dp,
@@ -180,8 +185,9 @@ private fun GlassIconButton(
     contentDescription: String,
     onClick: () -> Unit
 ) {
-    IconButton(
-        onClick = onClick,
+    // A plain Box, not IconButton: IconButton enforces a 48dp minimum that
+    // inflated the glass circle and clipped it at the screen edge.
+    Box(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
@@ -191,12 +197,15 @@ private fun GlassIconButton(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
                 CircleShape
             )
+            .clickable { onClick() }
+            .semantics { role = Role.Button },
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(19.dp)
         )
     }
 }

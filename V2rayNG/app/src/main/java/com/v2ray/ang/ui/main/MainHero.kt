@@ -38,10 +38,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.extension.toTrafficString
-import com.v2ray.ang.handler.NotificationManager
+import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
 import kotlinx.coroutines.delay
@@ -119,6 +118,7 @@ fun MainHero(
                 else -> stringResource(R.string.x_ready_to_connect)
             },
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Text(
@@ -156,6 +156,7 @@ fun MainHero(
                             stringResource(R.string.x_no_server_selected)
                         },
                         style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -192,9 +193,24 @@ fun MainHero(
             }
         }
 
-        // Session traffic, accumulated by the notification stats poller (the
-        // only core-counter reader); collecting it here never resets counters.
-        val sessionTraffic by NotificationManager.sessionTraffic.collectAsStateWithLifecycle()
+        // Session traffic: accumulated by the daemon-process stats poller
+        // (the only core-counter reader) and published through multi-process
+        // MMKV. Poll that here; never query core counters from the UI.
+        var sessionDownloadBytes by remember { mutableLongStateOf(0L) }
+        var sessionUploadBytes by remember { mutableLongStateOf(0L) }
+        LaunchedEffect(isRunning) {
+            if (!isRunning) {
+                sessionDownloadBytes = 0L
+                sessionUploadBytes = 0L
+            } else {
+                while (true) {
+                    val (download, upload) = MmkvManager.decodeSessionTraffic()
+                    sessionDownloadBytes = download
+                    sessionUploadBytes = upload
+                    delay(1_000L)
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -206,7 +222,7 @@ fun MainHero(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = sessionTraffic.downloadBytes.toTrafficString(),
+                    text = sessionDownloadBytes.toTrafficString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = primary,
                     maxLines = 1,
@@ -219,8 +235,9 @@ fun MainHero(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = sessionTraffic.uploadBytes.toTrafficString(),
+                    text = sessionUploadBytes.toTrafficString(),
                     style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -317,7 +334,7 @@ private fun DelayText(delayMillis: Long) {
         )
 
         delayMillis < 0L -> Text(
-            text = stringResource(R.string.server_test_delay_value, delayMillis),
+            text = "—",
             style = MaterialTheme.typography.titleMedium,
             color = colorPingRed
         )
@@ -356,6 +373,7 @@ private fun ConnectionTimeText(connectedSinceMillis: Long?) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface
     )
 }

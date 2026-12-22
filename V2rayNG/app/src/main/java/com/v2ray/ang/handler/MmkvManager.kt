@@ -50,6 +50,8 @@ object MmkvManager {
     private const val KEY_SUB_SERVER_PREFIX = "SUB_SERVERS_"
     private const val KEY_SUB_IDS = "SUB_IDS"
     private const val KEY_WEBDAV_CONFIG = "WEBDAV_CONFIG"
+    private const val KEY_SESSION_DOWNLOAD_BYTES = "SESSION_DOWNLOAD_BYTES"
+    private const val KEY_SESSION_UPLOAD_BYTES = "SESSION_UPLOAD_BYTES"
 
     private val recoveryHandler = object : MMKVHandler {
         override fun onMMKVCRCCheckFail(mmapID: String) =
@@ -959,6 +961,23 @@ object MmkvManager {
         return settingsStorage.decodeStringSet(key)
     }
 
+
+    /**
+     * Session traffic totals, written by the daemon process (the single core
+     * stats poller) and read by the UI process. Settings storage is
+     * MULTI_PROCESS_MODE, so this is the IPC channel between the two.
+     */
+    fun encodeSessionTraffic(downloadBytes: Long, uploadBytes: Long) {
+        settingsStorage.encode(KEY_SESSION_DOWNLOAD_BYTES, downloadBytes)
+        settingsStorage.encode(KEY_SESSION_UPLOAD_BYTES, uploadBytes)
+    }
+
+    /** Returns (downloadBytes, uploadBytes) for the current session. */
+    fun decodeSessionTraffic(): Pair<Long, Long> {
+        settingsStorage.checkForContentChanged()
+        return settingsStorage.decodeLong(KEY_SESSION_DOWNLOAD_BYTES, 0L) to
+            settingsStorage.decodeLong(KEY_SESSION_UPLOAD_BYTES, 0L)
+    }
 
     /**
      * Encodes the start on boot setting.
