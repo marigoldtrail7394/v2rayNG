@@ -16,6 +16,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.ServerAffiliationInfo
 import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
+import com.v2ray.ang.enums.RoutingType
 import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.AppLocaleManager
@@ -223,6 +224,33 @@ class MainRepository(
         MessageHelper.sendMsg2ServiceForResult(app, AppConfig.MSG_MEASURE_DELAY, requestId) { handled ->
             if (!handled) mainServiceEventChannel.trySend(MainServiceEvent.MeasureDelayCancelled(requestId))
         }
+    }
+
+    /**
+     * v2rayNG X first-run speed profile, using only existing settings keys.
+     * Runs once: PREF_UI_MODE_NIGHT is unset on a fresh install (and on the
+     * previous X build, which only patched the read default), so its absence
+     * is the first-run marker; seeding writes it, so this never re-runs and
+     * every value stays changeable in Settings / Subscriptions / Routing.
+     */
+    override fun applyFirstRunDefaults() {
+        if (MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT) != null) return
+        // Model 1 atmosphere: dark, no dynamic color washing out petrol.
+        MmkvManager.encodeSettings(AppConfig.PREF_UI_MODE_NIGHT, "2")
+        MmkvManager.encodeSettings(AppConfig.PREF_DYNAMIC_COLOR, false)
+        // Domestic traffic goes direct instead of hairpinning via the server.
+        SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.WHITE_IRAN)
+        // Keep the server list fresh and sorted by measured real delay.
+        MmkvManager.encodeSettings(AppConfig.PREF_UPDATE_SUBSCRIPTION, true)
+        MmkvManager.encodeSettings(AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, true)
+        MmkvManager.encodeSettings(AppConfig.PREF_AUTO_SORT_AFTER_TEST, true)
+        // Enables core traffic statistics + notification speed.
+        MmkvManager.encodeSettings(AppConfig.PREF_SPEED_ENABLED, true)
+        // Already the core read default; stored explicitly so routing rules
+        // that match on sniffed domains keep working if defaults change.
+        MmkvManager.encodeSettings(AppConfig.PREF_SNIFFING_ENABLED, true)
+        // Deliberately NOT enabled: mux (can destabilize Vision/UDP configs)
+        // and FakeDNS/local DNS (needs both, can break LAN/app DNS).
     }
 
     override fun syncSubscriptions() {

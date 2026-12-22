@@ -55,6 +55,13 @@ private fun applyTestDelayResults(
     }
 }
 
+/**
+ * Fastest reachable server by measured real delay. Untested (0) and
+ * failed (negative) results never win; ties keep list order.
+ */
+internal fun selectFastestServer(servers: List<ServersCache>): ServersCache? =
+    servers.filter { it.testDelayMillis > 0L }.minByOrNull { it.testDelayMillis }
+
 private fun applyTestDelayResultsToRows(
     rows: List<ServerRowUiModel>,
     updates: Map<String, Long>,
@@ -108,6 +115,7 @@ class MainViewModel(
     private val pendingTestResults = linkedMapOf<String, Long>()
 
     private val testRequests = MainTestRequests()
+    private var pendingBestServerSelection = false
     private var bulkTestJob: Job? = null
 
     private val initialPageReady = CompletableDeferred<Unit>()
@@ -116,6 +124,7 @@ class MainViewModel(
     init {
         collectServiceEvents()
         setupGroupTab()
+        refreshSelectedServerInfo(_uiState.value.selectedGuid)
     }
 
     private fun collectServiceEvents() {
@@ -279,6 +288,8 @@ class MainViewModel(
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
             MainAction.TestAllServers -> testAllRealPing(true)
             MainAction.TestRealAllServers -> testAllRealPing()
+            MainAction.SelectBestServer -> selectBestServer()
+            MainAction.BestServerHandled -> _uiState.update { it.copy(bestServerReadyGuid = null) }
             MainAction.CancelTesting -> cancelAllPing()
             MainAction.RemoveAllServers -> removeAllServerAsync()
             MainAction.RemoveDuplicateServers -> removeDuplicateServerAsync()
@@ -321,6 +332,7 @@ class MainViewModel(
 
     // ---------- Initialization ----------
     fun initialize() {
+        dataSource.applyFirstRunDefaults()
         viewModelScope.launch(preloadDispatcher) {
             try {
                 initialPageReady.await()
@@ -779,10 +791,31 @@ class MainViewModel(
     fun updateSelectedGuid(guid: String) {
         dataSource.setSelectServer(guid)
         _uiState.update { it.copy(selectedGuid = guid) }
+        refreshSelectedServerInfo(guid)
     }
 
     fun refreshSelectedGuid() {
-        _uiState.update { it.copy(selectedGuid = dataSource.getSelectServer()) }
+        val guid = dataSource.getSelectServer()
+        _uiState.update { it.copy(selectedGuid = guid) }
+        refreshSelectedServerInfo(guid)
+    }
+
+    private fun refreshSelectedServerInfo(guid: String?) {
+        val profile = guid?.let { dataSource.decodeServerConfig(it) }
+        val delay = guid?.let { dataSource.decodeAffiliationInfo(it)?.testDelayMillis } ?: 0L
+        _uiState.update {
+            it.copy(
+                selectedServerName = profile?.remarks.orEmpty(),
+                selectedServerType = profile?.let { p ->
+                    listOfNotNull(
+                        p.configType.name,
+                        p.network?.takeIf { n -> n.isNotBlank() && !n.equals("tcp", true) },
+                        p.security?.takeIf { s -> s.isNotBlank() }
+                    ).joinToString(" / ")
+                }.orEmpty(),
+                selectedDelayMillis = delay
+            )
+        }
     }
 
     fun removeServerAndRefresh(guid: String) {
@@ -816,6 +849,7 @@ class MainViewModel(
 
     // ---------- Testing ----------
     fun cancelAllPing() {
+        pendingBestServerSelection = false
         bulkTestJob?.cancel()
         bulkTestJob = null
         testRequests.cancelBulk()
@@ -898,8 +932,44 @@ class MainViewModel(
         dataSource.testCurrentServerRealPing(requestId)
     }
 
+    /**
+     * One-tap fastest server: real-delay test the current group, then hand
+     * the lowest-delay GUID to the UI via bestServerReadyGuid so selection
+     * (and service restart / connect) goes through the normal actions.
+     */
+    private fun selectBestServer() {
+        if (currentServers().isEmpty()) {
+            toastError(R.string.x_best_server_none)
+            return
+        }
+        toast(R.string.x_best_server_testing)
+        // testAllRealPing() cancels any previous test first, which clears
+        // pendingBestServerSelection, so set the flag after starting it.
+        testAllRealPing(onlyTcp = false)
+        pendingBestServerSelection = true
+    }
+
     private fun onTestsFinished(requestId: String) {
-        if (testRequests.completeBulk(requestId) == null) return
+        val request = testRequests.completeBulk(requestId) ?: return
+        if (pendingBestServerSelection) {
+            pendingBestServerSelection = false
+            val best = selectFastestServer(
+                mutableServerGroupState(request.groupId).value.servers
+            )
+            if (best == null) {
+                toastError(R.string.x_best_server_none)
+            } else {
+                toastSuccess(
+                    dataSource.getString(
+                        R.string.x_best_server_found,
+                        best.profile.remarks,
+                        best.testDelayMillis
+                    )
+                )
+                _uiState.update { it.copy(bestServerReadyGuid = best.guid) }
+            }
+        }
+        refreshSelectedServerInfo(_uiState.value.selectedGuid)
         resetTestStatus()
         viewModelScope.launch(ioDispatcher) {
             cacheMutex.withLock { groupDataCache.clear() }
@@ -934,6 +1004,11 @@ class MainViewModel(
         _uiState.update { state ->
             state.copy(
                 isRunning = running,
+                connectedSinceMillis = when {
+                    !running -> null
+                    state.isRunning && state.connectedSinceMillis != null -> state.connectedSinceMillis
+                    else -> System.currentTimeMillis()
+                },
                 isTesting = testRequests.isTesting,
                 status = if (!clearTestingText && state.isRunning == running) state.status
                 else if (running) MainStatus.Connected else MainStatus.Disconnected

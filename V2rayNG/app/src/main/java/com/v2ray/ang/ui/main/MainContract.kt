@@ -26,7 +26,12 @@ data class MainUiState(
     val locateTarget: LocateTarget? = null,
     val confirmRemove: Boolean = false,
     val doubleColumnDisplay: Boolean = false,
-    val shareQRCodeBitmap: android.graphics.Bitmap? = null
+    val shareQRCodeBitmap: android.graphics.Bitmap? = null,
+    val selectedServerName: String = "",
+    val selectedServerType: String = "",
+    val selectedDelayMillis: Long = 0L,
+    val connectedSinceMillis: Long? = null,
+    val bestServerReadyGuid: String? = null
 )
 
 /**
@@ -69,4 +74,6 @@ sealed interface MainAction {
     data class ImportBatchConfig(val configText: String) : MainAction
 
     data object LocateHandled : MainAction
+    data object SelectBestServer : MainAction
+    data object BestServerHandled : MainAction
 }

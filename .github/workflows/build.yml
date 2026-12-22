@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - master
+      - model1-x
 
 permissions:
   contents: write
@@ -86,20 +87,14 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
-    - name: Decode Keystore
-      uses: timheuer/base64-to-file@v2.0.0
-      id: android_keystore
-      with:
-        fileName: "android_keystore.jks"
-        encodedString: ${{ secrets.APP_KEYSTORE_BASE64 }}
-
     - name: Build APK
       run: |
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
         ./gradlew licenseFdroidReleaseReport
-        ./gradlew assembleRelease -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
+        ./gradlew testPlaystoreReleaseUnitTest -PABI_FILTERS=arm64-v8a
+        ./gradlew assemblePlaystoreRelease -PABI_FILTERS=arm64-v8a
     
     - name: Upload arm64-v8a APK
       uses: actions/upload-artifact@v7
@@ -107,6 +102,21 @@ jobs:
       with:
         name: arm64-v8a
         path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*arm64-v8a*.apk
+
+    - name: Publish APK to build-output branch
+      if: ${{ success() }}
+      run: |
+        APK=$(find ${{ github.workspace }}/V2rayNG/app/build/outputs/apk -path '*release*arm64-v8a*.apk' | head -n 1)
+        echo "APK: $APK"
+        cp "$APK" /tmp/v2rayNG-X-unsigned.apk
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout --orphan build-output
+        find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+        cp /tmp/v2rayNG-X-unsigned.apk ./v2rayNG-X-unsigned.apk
+        git add v2rayNG-X-unsigned.apk
+        git commit -m "v2rayNG X model1 unsigned arm64 build"
+        git push -f origin build-output
 
     - name: Upload armeabi-v7a APK
       uses: actions/upload-artifact@v7

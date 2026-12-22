@@ -61,6 +61,7 @@ interface MainDataSource : Closeable {
     fun cancelAllPing()
     fun testCurrentServerRealPing(requestId: String)
 
+    fun applyFirstRunDefaults()
     fun syncSubscriptions()
     fun initAssets()
 }

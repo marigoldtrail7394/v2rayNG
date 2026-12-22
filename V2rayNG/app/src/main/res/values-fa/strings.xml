@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">v2rayNG X</string>
     <string name="app_widget_name">تعویض</string>
     <string name="app_tile_name">تعویض</string>
     <string name="app_tile_first_use">برای اولین استفاده از این قابلیت، لطفاً ابتدا از داخل برنامه یک سرور اضافه کنید</string>
@@ -564,5 +564,21 @@
     <string name="sub_info_open_support">باز کردن لینک پشتیبانی</string>
     <string name="sub_info_open_page">باز کردن صفحه اطلاعات اشتراک</string>
     <string name="sub_info_unlimited">نامحدود</string>
+
+    <string name="x_ready_to_connect">آماده اتصال</string>
+    <string name="x_tap_to_connect">برای اتصال، دکمه را بزن</string>
+    <string name="x_connected">متصل شدی</string>
+    <string name="x_tap_to_disconnect">برای قطع اتصال، دکمه را بزن</string>
+    <string name="x_selected_server">سرور انتخاب‌شده</string>
+    <string name="x_no_server_selected">سروری انتخاب نشده</string>
+    <string name="x_best_server">بهترین سرور</string>
+    <string name="x_best_server_testing">در حال پیدا کردن سریع‌ترین سرور…</string>
+    <string name="x_best_server_found">سریع‌ترین سرور انتخاب شد: %1$s (%2$d میلی‌ثانیه)</string>
+    <string name="x_best_server_none">سرور قابل دسترسی پیدا نشد</string>
+    <string name="x_ping">پینگ</string>
+    <string name="x_connection_time">زمان اتصال</string>
+    <string name="x_servers">سرورها</string>
+    <string name="x_home">خانه</string>
+    <string name="x_more_actions">کارهای بیشتر</string>
 
 </resources>

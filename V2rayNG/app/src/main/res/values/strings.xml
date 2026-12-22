@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">v2rayNG X</string>
     <string name="app_widget_name">Switch</string>
     <string name="app_tile_name">Switch</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
@@ -565,5 +565,21 @@
     <string name="sub_info_open_page">Open subscription page</string>
     <string name="sub_info_traffic" translatable="false">%1$s / %2$s</string>
     <string name="sub_info_unlimited">Unlimited</string>
+
+    <string name="x_ready_to_connect">Ready to connect</string>
+    <string name="x_tap_to_connect">Tap the button to connect</string>
+    <string name="x_connected">Connected</string>
+    <string name="x_tap_to_disconnect">Tap the button to disconnect</string>
+    <string name="x_selected_server">Selected server</string>
+    <string name="x_no_server_selected">No server selected</string>
+    <string name="x_best_server">Best server</string>
+    <string name="x_best_server_testing">Finding the fastest server…</string>
+    <string name="x_best_server_found">Fastest server selected: %1$s (%2$d ms)</string>
+    <string name="x_best_server_none">No reachable server found</string>
+    <string name="x_ping">Ping</string>
+    <string name="x_connection_time">Connection time</string>
+    <string name="x_servers">Servers</string>
+    <string name="x_home">Home</string>
+    <string name="x_more_actions">More actions</string>
 
 </resources>
