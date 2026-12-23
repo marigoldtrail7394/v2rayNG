@@ -31,7 +31,9 @@ data class MainUiState(
     val selectedServerType: String = "",
     val selectedDelayMillis: Long = 0L,
     val connectedSinceMillis: Long? = null,
-    val bestServerReadyGuid: String? = null
+    val bestServerReadyGuid: String? = null,
+    val dataSaverEnabled: Boolean = false,
+    val notificationEnabled: Boolean = true
 )
 
 /**
@@ -76,4 +78,6 @@ sealed interface MainAction {
     data object LocateHandled : MainAction
     data object SelectBestServer : MainAction
     data object BestServerHandled : MainAction
+    data class SetDataSaver(val enabled: Boolean) : MainAction
+    data class SetNotificationEnabled(val enabled: Boolean) : MainAction
 }

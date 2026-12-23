@@ -89,7 +89,9 @@ class MainViewModel(
             selectedGroupId = dataSource.getSelectedSubscriptionId(),
             selectedGuid = dataSource.getSelectServer(),
             confirmRemove = dataSource.getConfirmRemove(),
-            doubleColumnDisplay = dataSource.getDoubleColumnDisplay()
+            doubleColumnDisplay = dataSource.getDoubleColumnDisplay(),
+            dataSaverEnabled = dataSource.isDataSaverEnabled(),
+            notificationEnabled = dataSource.isNotificationEnabled()
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -290,6 +292,16 @@ class MainViewModel(
             MainAction.TestRealAllServers -> testAllRealPing()
             MainAction.SelectBestServer -> selectBestServer()
             MainAction.BestServerHandled -> _uiState.update { it.copy(bestServerReadyGuid = null) }
+            is MainAction.SetDataSaver -> {
+                dataSource.setDataSaverEnabled(action.enabled)
+                _uiState.update { it.copy(dataSaverEnabled = action.enabled) }
+                if (_uiState.value.isRunning) toast(com.v2ray.ang.R.string.x_applies_next_connect)
+            }
+            is MainAction.SetNotificationEnabled -> {
+                dataSource.setNotificationEnabled(action.enabled)
+                _uiState.update { it.copy(notificationEnabled = action.enabled) }
+                if (_uiState.value.isRunning) toast(com.v2ray.ang.R.string.x_applies_next_connect)
+            }
             MainAction.CancelTesting -> cancelAllPing()
             MainAction.RemoveAllServers -> removeAllServerAsync()
             MainAction.RemoveDuplicateServers -> removeDuplicateServerAsync()

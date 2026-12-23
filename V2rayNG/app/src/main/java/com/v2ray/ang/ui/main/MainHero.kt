@@ -19,6 +19,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,9 +40,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.util.CountryFlag
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
 import kotlinx.coroutines.delay
@@ -145,6 +149,20 @@ fun MainHero(
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(primary.copy(alpha = 0.14f))
+                        .border(1.dp, primary.copy(alpha = 0.35f), CircleShape),
+                    Alignment.Center
+                ) {
+                    Text(
+                        text = CountryFlag.flagForRemarks(uiState.selectedServerName),
+                        fontSize = 20.sp
+                    )
+                }
+                Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.x_selected_server),
@@ -281,6 +299,70 @@ fun MainHero(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        HeroToggleRow(
+            title = stringResource(R.string.x_data_saver),
+            subtitle = stringResource(R.string.x_data_saver_sub),
+            checked = uiState.dataSaverEnabled,
+            onCheckedChange = { onAction(MainAction.SetDataSaver(it)) }
+        )
+        Spacer(Modifier.height(10.dp))
+        HeroToggleRow(
+            title = stringResource(R.string.x_notification),
+            subtitle = stringResource(R.string.x_notification_sub),
+            checked = uiState.notificationEnabled,
+            onCheckedChange = { onAction(MainAction.SetNotificationEnabled(it)) }
+        )
+    }
+}
+
+@Composable
+private fun HeroToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (checked) primary.copy(alpha = 0.45f)
+            else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.size(10.dp))
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = primary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainer
+                )
+            )
         }
     }
 }

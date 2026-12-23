@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -107,9 +108,14 @@ object NotificationManager {
         restartV2RayIntent.putExtra("key", AppConfig.MSG_STATE_RESTART)
         val restartV2RayPendingIntent = PendingIntent.getBroadcast(service, NOTIFICATION_PENDING_INTENT_RESTART_V2RAY, restartV2RayIntent, flags)
 
+        // Android requires a foreground-service notification while the VPN
+        // runs, so "off" means the mandatory minimal one: lowest-importance
+        // channel, no actions, no speed/traffic updates.
+        val notificationEnabled =
+            MmkvManager.decodeSettingsBool(AppConfig.PREF_X_NOTIFICATION, true)
         val channelId =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                createNotificationChannel()
+                createNotificationChannel(minimal = !notificationEnabled)
             } else {
                 // If earlier version channel ID is not used
                 // https://developer.android.com/reference/android/support/v4/app/NotificationCompat.Builder.html#NotificationCompat.Builder(android.content.Context)
@@ -117,23 +123,36 @@ object NotificationManager {
             }
 
         mBuilder = NotificationCompat.Builder(service, channelId)
-            .setSmallIcon(R.drawable.ic_stat_name)
-            .setContentTitle(currentConfig?.remarks ?: service.getString(R.string.app_name))
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setSmallIcon(R.drawable.ic_stat_x)
+            .setLargeIcon(BitmapFactory.decodeResource(service.resources, R.mipmap.ic_launcher))
+            .setContentTitle(
+                if (notificationEnabled) {
+                    currentConfig?.remarks ?: service.getString(R.string.app_name)
+                } else {
+                    service.getString(R.string.app_name)
+                }
+            )
+            .setPriority(
+                if (notificationEnabled) NotificationCompat.PRIORITY_LOW
+                else NotificationCompat.PRIORITY_MIN
+            )
             .setOngoing(true)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(contentPendingIntent)
-            .addAction(
-                R.drawable.ic_delete_24dp,
-                service.getString(R.string.notification_action_stop_v2ray),
-                stopV2RayPendingIntent
-            )
-            .addAction(
-                R.drawable.ic_restore_24dp,
-                service.getString(R.string.title_service_restart),
-                restartV2RayPendingIntent
-            )
+        if (notificationEnabled) {
+            mBuilder
+                ?.addAction(
+                    R.drawable.ic_delete_24dp,
+                    service.getString(R.string.notification_action_stop_v2ray),
+                    stopV2RayPendingIntent
+                )
+                ?.addAction(
+                    R.drawable.ic_restore_24dp,
+                    service.getString(R.string.title_service_restart),
+                    restartV2RayPendingIntent
+                )
+        }
 
         //mBuilder?.setDefaults(NotificationCompat.FLAG_ONLY_ALERT_ONCE)
 
@@ -182,15 +201,22 @@ object NotificationManager {
      * @return The channel ID.
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun createNotificationChannel(): String {
-        val channelId = AppConfig.RAY_NG_CHANNEL_ID
+    private fun createNotificationChannel(minimal: Boolean = false): String {
+        // Channel importance is fixed at creation, so the minimal
+        // (notification-off) variant needs its own channel.
+        val channelId =
+            if (minimal) AppConfig.RAY_NG_CHANNEL_ID + "_MIN" else AppConfig.RAY_NG_CHANNEL_ID
         val service = getService() ?: return channelId
         NotificationHelper.ensureNotificationChannel(
             context = service,
             channelId = channelId,
             channelNameRes = R.string.notification_channel_service,
             // Foreground-service notifications must remain visible; LOW is silent but valid.
-            importance = NotificationManager.IMPORTANCE_LOW,
+            importance = if (minimal) {
+                NotificationManager.IMPORTANCE_MIN
+            } else {
+                NotificationManager.IMPORTANCE_LOW
+            },
         ) {
             lightColor = Color.DKGRAY
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
@@ -205,14 +231,9 @@ object NotificationManager {
      * @param directTraffic The direct traffic.
      */
     private fun updateNotification(contentText: String?, proxyTraffic: Long, directTraffic: Long) {
+        if (!MmkvManager.decodeSettingsBool(AppConfig.PREF_X_NOTIFICATION, true)) return
         if (mBuilder != null) {
-            if (proxyTraffic < NOTIFICATION_ICON_THRESHOLD && directTraffic < NOTIFICATION_ICON_THRESHOLD) {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_name)
-            } else if (proxyTraffic > directTraffic) {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_proxy)
-            } else {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_direct)
-            }
+            mBuilder?.setSmallIcon(R.drawable.ic_stat_x)
             mBuilder?.setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             mBuilder?.setContentText(contentText)
             getNotificationManager()?.notify(NOTIFICATION_ID, mBuilder?.build())

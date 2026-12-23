@@ -61,6 +61,11 @@ interface MainDataSource : Closeable {
     fun cancelAllPing()
     fun testCurrentServerRealPing(requestId: String)
 
+    fun isDataSaverEnabled(): Boolean
+    fun setDataSaverEnabled(enabled: Boolean)
+    fun isNotificationEnabled(): Boolean
+    fun setNotificationEnabled(enabled: Boolean)
+
     fun applyFirstRunDefaults()
     fun syncSubscriptions()
     fun initAssets()

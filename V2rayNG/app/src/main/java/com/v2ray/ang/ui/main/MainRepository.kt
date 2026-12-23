@@ -233,6 +233,36 @@ class MainRepository(
      * is the first-run marker; seeding writes it, so this never re-runs and
      * every value stays changeable in Settings / Subscriptions / Routing.
      */
+
+    override fun isDataSaverEnabled(): Boolean =
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_X_DATA_SAVER, false)
+
+    /**
+     * Data-saver mode: Iran/private traffic direct (never enters the tunnel),
+     * ads/trackers blocked, and no background subscription updates or
+     * automatic all-server tests burning the package. Turning it off restores
+     * the Iran whitelist preset; the automatic update/test switches stay off
+     * until the user re-enables them in Subscription settings.
+     */
+    override fun setDataSaverEnabled(enabled: Boolean) {
+        MmkvManager.encodeSettings(AppConfig.PREF_X_DATA_SAVER, enabled)
+        if (enabled) {
+            SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.SAVER_IRAN)
+            MmkvManager.encodeSettings(AppConfig.PREF_UPDATE_SUBSCRIPTION, false)
+            MmkvManager.encodeSettings(AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, false)
+            MmkvManager.encodeSettings(AppConfig.PREF_AUTO_SORT_AFTER_TEST, false)
+        } else {
+            SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.WHITE_IRAN)
+        }
+    }
+
+    override fun isNotificationEnabled(): Boolean =
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_X_NOTIFICATION, true)
+
+    override fun setNotificationEnabled(enabled: Boolean) {
+        MmkvManager.encodeSettings(AppConfig.PREF_X_NOTIFICATION, enabled)
+    }
+
     override fun applyFirstRunDefaults() {
         if (MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT) != null) return
         // Model 1 atmosphere: dark, no dynamic color washing out petrol.

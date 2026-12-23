@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">v2rayNG X</string>
     <string name="app_widget_name">Switch</string>
-    <string name="app_tile_name">Switch</string>
+    <string name="app_tile_name" translatable="false">v2rayNG X</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -583,5 +583,11 @@
     <string name="x_more_actions">More actions</string>
     <string name="x_download">Download</string>
     <string name="x_upload">Upload</string>
+
+    <string name="x_data_saver">Data saver</string>
+    <string name="x_data_saver_sub">Iran direct, ads blocked, no background updates or auto tests</string>
+    <string name="x_notification">Connection notification</string>
+    <string name="x_notification_sub">Speed and traffic in the notification</string>
+    <string name="x_applies_next_connect">Applies from the next connection</string>
 
 </resources>
