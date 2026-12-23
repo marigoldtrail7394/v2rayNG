@@ -585,7 +585,7 @@
     <string name="x_upload">Upload</string>
 
     <string name="x_data_saver">Data saver</string>
-    <string name="x_data_saver_sub">Iran direct, ads blocked, no background updates or auto tests</string>
+    <string name="x_data_saver_sub">Iran direct, ads blocked, no background updates or auto tests; no speed loss</string>
     <string name="x_notification">Connection notification</string>
     <string name="x_notification_sub">Speed and traffic in the notification</string>
     <string name="x_applies_next_connect">Applies from the next connection</string>

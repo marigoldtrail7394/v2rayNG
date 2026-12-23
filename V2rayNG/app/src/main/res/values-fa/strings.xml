@@ -584,7 +584,7 @@
     <string name="x_upload">آپلود</string>
 
     <string name="x_data_saver">حالت صرفه‌جویی</string>
-    <string name="x_data_saver_sub">ایران مستقیم، تبلیغات مسدود، بدون آپدیت و تست خودکار پس‌زمینه</string>
+    <string name="x_data_saver_sub">ایران مستقیم، تبلیغات مسدود، بدون آپدیت و تست خودکار پس‌زمینه؛ بدون کم کردن سرعت</string>
     <string name="x_notification">اعلان اتصال</string>
     <string name="x_notification_sub">نمایش سرعت و مصرف در اعلان</string>
     <string name="x_applies_next_connect">از اتصال بعدی اعمال می‌شه</string>
