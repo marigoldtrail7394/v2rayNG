@@ -240,19 +240,54 @@ class MainRepository(
     /**
      * Data-saver mode: Iran/private traffic direct (never enters the tunnel),
      * ads/trackers blocked, and no background subscription updates or
-     * automatic all-server tests burning the package. Turning it off restores
-     * the Iran whitelist preset; the automatic update/test switches stay off
-     * until the user re-enables them in Subscription settings.
+     * automatic all-server tests burning the package. The user's exact
+     * routing rules and automatic update/test switches are backed up on
+     * enable and restored verbatim on disable, so custom rules survive.
      */
     override fun setDataSaverEnabled(enabled: Boolean) {
+        val wasEnabled = isDataSaverEnabled()
         MmkvManager.encodeSettings(AppConfig.PREF_X_DATA_SAVER, enabled)
-        if (enabled) {
+        if (enabled && !wasEnabled) {
+            MmkvManager.encodeSettings(
+                AppConfig.PREF_X_SAVER_BACKUP_ROUTING,
+                MmkvManager.decodeSettingsString(AppConfig.PREF_ROUTING_RULESET) ?: ""
+            )
+            val backupPrefs = listOf(
+                AppConfig.PREF_UPDATE_SUBSCRIPTION,
+                AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION,
+                AppConfig.PREF_AUTO_SORT_AFTER_TEST
+            ).joinToString(",") { key ->
+                if (MmkvManager.decodeSettingsBool(key, false)) "1" else "0"
+            }
+            MmkvManager.encodeSettings(AppConfig.PREF_X_SAVER_BACKUP_PREFS, backupPrefs)
             SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.SAVER_IRAN)
             MmkvManager.encodeSettings(AppConfig.PREF_UPDATE_SUBSCRIPTION, false)
             MmkvManager.encodeSettings(AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, false)
             MmkvManager.encodeSettings(AppConfig.PREF_AUTO_SORT_AFTER_TEST, false)
-        } else {
-            SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.WHITE_IRAN)
+        } else if (!enabled && wasEnabled) {
+            val backupRouting =
+                MmkvManager.decodeSettingsString(AppConfig.PREF_X_SAVER_BACKUP_ROUTING)
+            if (!backupRouting.isNullOrEmpty()) {
+                MmkvManager.encodeSettings(AppConfig.PREF_ROUTING_RULESET, backupRouting)
+            } else {
+                SettingsManager.resetRoutingRulesetsFromPresets(app, RoutingType.WHITE_IRAN)
+            }
+            val backupPrefs =
+                MmkvManager.decodeSettingsString(AppConfig.PREF_X_SAVER_BACKUP_PREFS)
+                    ?.split(",")
+            if (backupPrefs != null && backupPrefs.size == 3) {
+                MmkvManager.encodeSettings(
+                    AppConfig.PREF_UPDATE_SUBSCRIPTION, backupPrefs[0] == "1"
+                )
+                MmkvManager.encodeSettings(
+                    AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, backupPrefs[1] == "1"
+                )
+                MmkvManager.encodeSettings(
+                    AppConfig.PREF_AUTO_SORT_AFTER_TEST, backupPrefs[2] == "1"
+                )
+            }
+            MmkvManager.encodeSettings(AppConfig.PREF_X_SAVER_BACKUP_ROUTING, "")
+            MmkvManager.encodeSettings(AppConfig.PREF_X_SAVER_BACKUP_PREFS, "")
         }
     }
 

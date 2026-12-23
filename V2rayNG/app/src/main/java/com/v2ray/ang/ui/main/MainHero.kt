@@ -327,7 +327,9 @@ private fun HeroToggleRow(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) },
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
         border = androidx.compose.foundation.BorderStroke(

@@ -117,6 +117,14 @@ class SubscriptionUpdateService : Service() {
             return
         }
 
+        // Data-saver / auto-update off: do not even wake up or post an
+        // "updating" notification for a fetch that will not happen.
+        if (!forcedUpdate &&
+            !MmkvManager.decodeSettingsBool(AppConfig.PREF_UPDATE_SUBSCRIPTION, false)
+        ) {
+            return
+        }
+
         val sub = SubscriptionCache(subId, subItem)
 
         LogUtil.i(AppConfig.TAG, "SubscriptionUpdateService: Updating ${subItem.remarks}")

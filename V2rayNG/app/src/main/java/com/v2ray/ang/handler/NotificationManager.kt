@@ -6,11 +6,13 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.CoreServiceManager
@@ -40,6 +42,7 @@ object NotificationManager {
     private var speedNotificationJob: Job? = null
     private var mNotificationManager: NotificationManager? = null
     private var sessionActive = false
+    private var sessionNotificationEnabled = true
 
     // Session totals live here in the daemon process, the single core-stats
     // poller (querying core counters resets them). They are published to the
@@ -113,6 +116,9 @@ object NotificationManager {
         // channel, no actions, no speed/traffic updates.
         val notificationEnabled =
             MmkvManager.decodeSettingsBool(AppConfig.PREF_X_NOTIFICATION, true)
+        // Captured for the whole session: flipping the toggle mid-connection
+        // applies from the next connection, consistently.
+        sessionNotificationEnabled = notificationEnabled
         val channelId =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 createNotificationChannel(minimal = !notificationEnabled)
@@ -124,7 +130,7 @@ object NotificationManager {
 
         mBuilder = NotificationCompat.Builder(service, channelId)
             .setSmallIcon(R.drawable.ic_stat_x)
-            .setLargeIcon(BitmapFactory.decodeResource(service.resources, R.mipmap.ic_launcher))
+            .setLargeIcon(appLogoBitmap(service))
             .setContentTitle(
                 if (notificationEnabled) {
                     currentConfig?.remarks ?: service.getString(R.string.app_name)
@@ -231,13 +237,26 @@ object NotificationManager {
      * @param directTraffic The direct traffic.
      */
     private fun updateNotification(contentText: String?, proxyTraffic: Long, directTraffic: Long) {
-        if (!MmkvManager.decodeSettingsBool(AppConfig.PREF_X_NOTIFICATION, true)) return
+        if (!sessionNotificationEnabled) return
         if (mBuilder != null) {
             mBuilder?.setSmallIcon(R.drawable.ic_stat_x)
             mBuilder?.setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             mBuilder?.setContentText(contentText)
             getNotificationManager()?.notify(NOTIFICATION_ID, mBuilder?.build())
         }
+    }
+
+    /**
+     * Renders the launcher icon (an adaptive icon, which BitmapFactory
+     * cannot decode) into a bitmap for the notification large icon.
+     */
+    private fun appLogoBitmap(service: Service): Bitmap? {
+        val drawable = ContextCompat.getDrawable(service, R.mipmap.ic_launcher) ?: return null
+        val size = 192
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(Canvas(bitmap))
+        return bitmap
     }
 
     /**

@@ -54,6 +54,8 @@ object AppConfig {
     const val PREF_SPEED_ENABLED = "pref_speed_enabled"
     const val PREF_X_DATA_SAVER = "pref_x_data_saver"
     const val PREF_X_NOTIFICATION = "pref_x_notification"
+    const val PREF_X_SAVER_BACKUP_ROUTING = "pref_x_saver_backup_routing"
+    const val PREF_X_SAVER_BACKUP_PREFS = "pref_x_saver_backup_prefs"
     const val PREF_CONFIRM_REMOVE = "pref_confirm_remove"
     const val PREF_DOUBLE_COLUMN_DISPLAY = "pref_double_column_display"
     const val PREF_GROUP_ALL_DISPLAY = "pref_group_all_display"

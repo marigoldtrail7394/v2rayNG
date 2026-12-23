@@ -76,6 +76,8 @@ object CountryFlag {
         "kz" to "🇰🇿", "ir" to "🇮🇷"
     )
 
+    private val ambiguousCodes = setOf("in", "it", "us", "am", "no", "at", "be")
+
     fun flagForRemarks(remarks: String?): String {
         if (remarks.isNullOrBlank()) return "🌐"
         // Flag emoji already present: regional-indicator pair.
@@ -87,10 +89,25 @@ object CountryFlag {
         }
         val lower = remarks.lowercase()
         for ((keyword, flag) in keywords) {
-            if (lower.contains(keyword)) return flag
+            // Latin keywords must match on word boundaries ("oman" inside
+            // "woman" is not Oman); Persian keywords match as substrings.
+            val matched = if (keyword[0].code < 128) {
+                Regex("(?<![a-z])" + Regex.escape(keyword) + "(?![a-z])")
+                    .containsMatchIn(lower)
+            } else {
+                lower.contains(keyword)
+            }
+            if (matched) return flag
         }
-        for (token in lower.split(Regex("[^a-z]+"))) {
-            codes[token]?.let { return it }
+        // Codes that are also common English words (in, it, us, am, no, at,
+        // be) only count when written uppercase, as in "US-West" or "IN 2";
+        // lowercase prose must not turn into a country.
+        for (token in remarks.split(Regex("[^A-Za-z]+"))) {
+            if (token.isEmpty()) continue
+            val code = token.lowercase()
+            val flag = codes[code] ?: continue
+            if (code in ambiguousCodes && token != token.uppercase()) continue
+            return flag
         }
         return "🌐"
     }
