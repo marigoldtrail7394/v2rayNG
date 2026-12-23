@@ -92,9 +92,23 @@ jobs:
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew licenseFdroidReleaseReport
-        ./gradlew :app:testPlaystoreDebugUnitTest -PABI_FILTERS=arm64-v8a
-        ./gradlew :app:assemblePlaystoreRelease -PABI_FILTERS=arm64-v8a
+        set -o pipefail
+        ./gradlew licenseFdroidReleaseReport 2>&1 | tee /tmp/build.log
+        ./gradlew :app:testPlaystoreDebugUnitTest -PABI_FILTERS=arm64-v8a 2>&1 | tee -a /tmp/build.log
+        ./gradlew :app:assemblePlaystoreRelease -PABI_FILTERS=arm64-v8a 2>&1 | tee -a /tmp/build.log
+
+    - name: Publish build log on failure
+      if: ${{ failure() }}
+      run: |
+        tail -c 60000 /tmp/build.log > /tmp/build-tail.log || true
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout --orphan build-log
+        find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+        cp /tmp/build-tail.log ./build-tail.log
+        git add build-tail.log
+        git commit -m "build failure log"
+        git push -f origin build-log
     
     - name: Upload arm64-v8a APK
       uses: actions/upload-artifact@v7
