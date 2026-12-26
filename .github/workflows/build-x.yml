@@ -24,7 +24,7 @@ jobs:
       - name: Publish app (self-contained win-x64)
         shell: pwsh
         run: |
-          dotnet publish ./v2rayN/v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o out/v2rayNG-X
+          dotnet publish ./v2rayN/v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o out/v2rayNG-X 2>&1 | Tee-Object build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish ./v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o out/v2rayNG-X
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -68,3 +68,15 @@ jobs:
           $tag = "x-v2-$env:GITHUB_RUN_NUMBER"
           gh release create $tag v2rayNG-X-windows-x64-v2.zip --title "v2rayNG X windows v2 ($tag)" --notes "v2rayNG X Windows UI redesign build $tag" --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { gh release upload $tag v2rayNG-X-windows-x64-v2.zip --clobber }
+
+      - name: Push build log on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@localhost"
+          git checkout --orphan build-log-x
+          git rm -rf . --quiet 2>$null
+          git add -f build.log
+          git commit -m "build log $env:GITHUB_RUN_NUMBER" --quiet
+          git push --force origin build-log-x
