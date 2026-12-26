@@ -590,7 +590,7 @@
     <string name="x_notification_sub">Speed and traffic in the notification</string>
     <string name="x_lab">Network Lab</string>
     <string name="x_lab_sub">Live rate, latency history, doctor</string>
-    <string name="x_security">Security & Privacy</string>
+    <string name="x_security">Security &amp; Privacy</string>
     <string name="x_security_sub">Permissions, local data, TLS warnings</string>
     <string name="x_rank_balanced">Balanced</string>
     <string name="x_rank_low_latency">Low latency</string>
