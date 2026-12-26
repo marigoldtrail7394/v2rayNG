@@ -22,7 +22,7 @@ jobs:
         shell: bash
         working-directory: upstream/v2rayN
         run: |
-          dotnet publish ./v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o "$GITHUB_WORKSPACE/out"
+          dotnet publish ./v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o "$GITHUB_WORKSPACE/out"
           dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o "$GITHUB_WORKSPACE/out"
       - name: Add cores, strip, package
         shell: bash
