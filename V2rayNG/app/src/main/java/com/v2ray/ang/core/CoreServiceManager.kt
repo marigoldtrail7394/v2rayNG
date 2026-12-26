@@ -132,7 +132,8 @@ object CoreServiceManager {
 
         LogUtil.i(AppConfig.TAG, "StartCore-Manager: Starting core loop for ${config.remarks}")
         val result = CoreConfigManager.getV2rayConfig(service, guid)
-        LogUtil.d(AppConfig.TAG, result.content)
+        // Full config is not logged: it is large, contains credentials,
+        // and writing it on every connect only adds IO delay.
         if (!result.status) {
             error(result.errorMessage.ifBlank { "Failed to get V2Ray config" })
         }
@@ -198,12 +199,21 @@ object CoreServiceManager {
         currentVpnInterface = null
 
         if (isRunning()) {
-            CoroutineScope(Dispatchers.IO).launch {
+            // Stop synchronously (bounded) so the stopped state we report is
+            // real and an immediate reconnect does not race a core that is
+            // still shutting down ("already running" start failure).
+            val stopThread = Thread {
                 try {
                     coreController.stopLoop()
                 } catch (e: Exception) {
                     LogUtil.e(AppConfig.TAG, "StartCore-Manager: Failed to stop V2Ray loop", e)
                 }
+            }
+            stopThread.start()
+            try {
+                stopThread.join(2_000)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
         }
 

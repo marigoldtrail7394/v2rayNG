@@ -340,22 +340,25 @@ class CoreVpnService : VpnService(), ServiceControl {
             //which means the first v2ray core somehow failed to stop and release the port.
             stopSelf()
 
-            // Add a small delay to allow the async core stop operation to complete
-            // before closing the VPN interface, preventing a race condition that can
-            // leave the VPN icon in the status bar after stopping the service.
-            try {
-                Thread.sleep(100)
-            } catch (e: InterruptedException) {
-                LogUtil.w(AppConfig.TAG, "StartCore-VPN: Sleep interrupted", e)
-            }
-
-            try {
-                if (::mInterface.isInitialized) {
-                    mInterface.close()
-                    LogUtil.i(AppConfig.TAG, "StartCore-VPN: VPN interface closed")
-                }
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "StartCore-VPN: Failed to close interface", e)
+            // Keep the 100 ms grace period before closing the VPN interface
+            // (prevents a race leaving the VPN icon in the status bar), but
+            // do it on a background thread so disconnect returns immediately
+            // instead of blocking the caller.
+            val iface = if (::mInterface.isInitialized) mInterface else null
+            if (iface != null) {
+                Thread {
+                    try {
+                        Thread.sleep(100)
+                    } catch (e: InterruptedException) {
+                        LogUtil.w(AppConfig.TAG, "StartCore-VPN: Sleep interrupted", e)
+                    }
+                    try {
+                        iface.close()
+                        LogUtil.i(AppConfig.TAG, "StartCore-VPN: VPN interface closed")
+                    } catch (e: Exception) {
+                        LogUtil.e(AppConfig.TAG, "StartCore-VPN: Failed to close interface", e)
+                    }
+                }.start()
             }
         }
     }

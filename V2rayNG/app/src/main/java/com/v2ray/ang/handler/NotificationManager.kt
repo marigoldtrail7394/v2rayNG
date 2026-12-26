@@ -267,12 +267,17 @@ object NotificationManager {
      * Renders the launcher icon (an adaptive icon, which BitmapFactory
      * cannot decode) into a bitmap for the notification large icon.
      */
+    private var cachedLogoBitmap: Bitmap? = null
+
     private fun appLogoBitmap(service: Service): Bitmap? {
+        // Render once; re-rendering the vector on every connect is waste.
+        cachedLogoBitmap?.let { return it }
         val drawable = ContextCompat.getDrawable(service, R.mipmap.ic_launcher_foreground) ?: return null
         val size = 192
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, size, size)
         drawable.draw(Canvas(bitmap))
+        cachedLogoBitmap = bitmap
         return bitmap
     }
 
