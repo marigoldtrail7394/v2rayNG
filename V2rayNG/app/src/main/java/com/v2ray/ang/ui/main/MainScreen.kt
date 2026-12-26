@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -37,10 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.dto.entities.ProfileItem
-import com.v2ray.ang.handler.MeasurementStore
-import com.v2ray.ang.handler.MmkvManager
-import com.v2ray.ang.handler.V7Logic
-import com.v2ray.ang.handler.V7Store
 import com.v2ray.ang.ui.compose.QRCodeDialog
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -64,8 +58,6 @@ fun MainScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Home) }
-    var subScreen by rememberSaveable { mutableStateOf<String?>(null) }
-    var inspectorGuid by rememberSaveable { mutableStateOf<String?>(null) }
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var showDelAllConfirm by remember { mutableStateOf(false) }
@@ -118,38 +110,6 @@ fun MainScreen(
                     onAction(MainAction.SelectGroup(currentGroups[page].id))
                 }
             }
-    }
-
-    // v7: record real connection sessions + recently used server.
-    var sessionStart by rememberSaveable { mutableStateOf<Long?>(null) }
-    var sessionGuid by rememberSaveable { mutableStateOf<String?>(null) }
-    var sessionName by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(isRunning) {
-        if (isRunning) {
-            sessionStart = uiState.connectedSinceMillis ?: System.currentTimeMillis()
-            sessionGuid = selectedGuid
-            sessionName = uiState.selectedServerName
-            selectedGuid?.let { V7Store.recordRecent(it) }
-        } else {
-            val start = sessionStart
-            val guid = sessionGuid
-            if (start != null && guid != null) {
-                val (down, up) = MmkvManager.decodeSessionTraffic()
-                V7Store.addSession(
-                    V7Logic.SessionRecord(
-                        startMillis = start,
-                        endMillis = System.currentTimeMillis(),
-                        serverGuid = guid,
-                        serverName = sessionName,
-                        downloadBytes = down,
-                        uploadBytes = up,
-                        interruptions = 0,
-                    )
-                )
-            }
-            sessionStart = null
-            sessionGuid = null
-        }
     }
 
     LaunchedEffect(uiState.bestServerReadyGuid) {
@@ -209,10 +169,10 @@ fun MainScreen(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color(0xFF14201C),
-                            0.35f to Color(0xFF101613),
-                            0.72f to Color(0xFF0C100F),
-                            1f to Color(0xFF0A0D0C)
+                            0f to Color(0xFF0B332C),
+                            0.35f to Color(0xFF07211C),
+                            0.72f to Color(0xFF04120F),
+                            1f to Color(0xFF030A08)
                         )
                     )
                 )
@@ -262,10 +222,8 @@ fun MainScreen(
             bottomBar = {
                 MainBottomBar(
                     selectedTab = selectedTab,
-                    onHomeClick = { subScreen = null; selectedTab = MainTab.Home },
-                    onServersClick = { subScreen = null; selectedTab = MainTab.Servers },
-                    onLabClick = { subScreen = null; selectedTab = MainTab.Lab },
-                    onHistoryClick = { subScreen = null; selectedTab = MainTab.History },
+                    onHomeClick = { selectedTab = MainTab.Home },
+                    onServersClick = { selectedTab = MainTab.Servers },
                     onSettingsClick = { onNavigate(MainDestination.Settings) }
                 )
             },
@@ -276,92 +234,7 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-              if (subScreen != null) {
-                val backToTools = { subScreen = "tools" }
-                when (subScreen) {
-                    "tools" -> ToolsHubScreen(
-                        onBack = { subScreen = null; selectedTab = MainTab.Home },
-                        onOpen = { route ->
-                            if (route == "inspector") {
-                                inspectorGuid = selectedGuid
-                            }
-                            subScreen = route
-                        },
-                    )
-                    "compare" -> CompareScreen(
-                        uiState = uiState,
-                        onBack = backToTools,
-                        onSelectServer = { guid ->
-                            onAction(MainAction.SelectServer(guid))
-                            subScreen = null
-                            selectedTab = MainTab.Servers
-                        },
-                    )
-                    "inspector" -> {
-                        val guid = inspectorGuid ?: selectedGuid
-                        if (guid != null) {
-                            InspectorScreen(uiState = uiState, guid = guid, onBack = backToTools)
-                        } else {
-                            ToolsHubScreen(
-                                onBack = { subScreen = null },
-                                onOpen = { subScreen = it },
-                            )
-                        }
-                    }
-                    "profiles" -> ProfilesScreen(
-                        uiState = uiState,
-                        onBack = backToTools,
-                        onApplyProfile = { profile ->
-                            V7Store.setActiveProfileId(profile.id)
-                            MeasurementStore.setRankingProfile(profile.strategy)
-                            MmkvManager.encodeSettings(
-                                com.v2ray.ang.AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION,
-                                profile.autoTest,
-                            )
-                            if (profile.dataSaver != uiState.dataSaverEnabled) {
-                                onAction(MainAction.SetDataSaver(profile.dataSaver))
-                            }
-                            profile.pinnedGuid?.let { pinned ->
-                                if (!isRunning) onAction(MainAction.SelectServer(pinned))
-                            }
-                        },
-                    )
-                    "subscriptions" -> SubscriptionsScreen(
-                        uiState = uiState,
-                        onBack = backToTools,
-                        onRefreshAll = { onAction(MainAction.UpdateSubscriptions) },
-                    )
-                    "diagnostics" -> DiagnosticsScreen(uiState = uiState, onBack = backToTools)
-                    "notifications" -> NotificationsScreen(onBack = backToTools)
-                    "customize" -> CustomizeScreen(onBack = backToTools)
-                    "automation" -> AutomationScreen(onBack = backToTools)
-                    "duplicates" -> DuplicatesScreen(
-                        uiState = uiState,
-                        onBack = backToTools,
-                        onDeleteServers = { guids ->
-                            guids.forEach { onAction(MainAction.RemoveServer(it)) }
-                        },
-                    )
-                    "security" -> SecurityScreen(uiState = uiState, onBack = backToTools)
-                    else -> ToolsHubScreen(
-                        onBack = { subScreen = null },
-                        onOpen = { subScreen = it },
-                    )
-                }
-              } else if (selectedTab == MainTab.Lab) {
-                // Single scroll owner: NetworkLabScreen scrolls internally.
-                // Wrapping it in another verticalScroll gave it infinite
-                // height constraints and broke the tab (v8 fix).
-                NetworkLabScreen(
-                    uiState = uiState,
-                    onBack = { selectedTab = MainTab.Home },
-                    extraContent = { LabExtrasCard(uiState = uiState) },
-                )
-              } else if (selectedTab == MainTab.History) {
-                HistoryScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
-              } else if (selectedTab == MainTab.Security) {
-                SecurityScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
-              } else if (selectedTab == MainTab.Home) {
+              if (selectedTab == MainTab.Home) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -373,34 +246,6 @@ fun MainScreen(
                         displayText = displayText,
                         onAction = onAction
                     )
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-                    ) {
-                        if (V7Store.cardVisible("diagnostics")) {
-                            HomeToolsRow(
-                                onTools = { subScreen = "tools" },
-                                onDiagnostics = { subScreen = "diagnostics" },
-                            )
-                        }
-                        if (V7Store.cardVisible("history")) {
-                            RecentServersCard(
-                                onSelectServer = { guid ->
-                                    onAction(MainAction.SelectServer(guid))
-                                }
-                            )
-                        }
-                        if (V7Store.cardVisible("subscription")) {
-                            SubscriptionOverviewCard(
-                                onOpen = { subScreen = "subscriptions" }
-                            )
-                        }
-                        if (V7Store.cardVisible("profiles")) {
-                            ActiveProfileCard(
-                                onOpen = { subScreen = "profiles" }
-                            )
-                        }
-                    }
                 }
               } else {
                 if (groups.isNotEmpty()) {
@@ -464,70 +309,4 @@ fun MainScreen(
         }
         }
     }
-}
-
-/** v7 home shortcuts: tools hub + diagnostics, glass pills. */
-@androidx.compose.runtime.Composable
-private fun HomeToolsRow(onTools: () -> Unit, onDiagnostics: () -> Unit) {
-    androidx.compose.foundation.layout.Row(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-    ) {
-        HomeShortcutCard(
-            title = androidx.compose.ui.res.stringResource(com.v2ray.ang.R.string.x_tools),
-            subtitle = androidx.compose.ui.res.stringResource(com.v2ray.ang.R.string.x_tools_sub),
-            modifier = Modifier.weight(1f),
-            onClick = onTools,
-        )
-        HomeShortcutCard(
-            title = androidx.compose.ui.res.stringResource(com.v2ray.ang.R.string.x_diagnostics),
-            subtitle = androidx.compose.ui.res.stringResource(com.v2ray.ang.R.string.x_diagnostics_sub),
-            modifier = Modifier.weight(1f),
-            onClick = onDiagnostics,
-        )
-    }
-}
-
-@androidx.compose.runtime.Composable
-private fun HomeShortcutCard(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    androidx.compose.material3.Surface(
-        modifier = modifier.then(
-            Modifier.background(androidx.compose.ui.graphics.Color.Transparent)
-        ).let { it },
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
-        ),
-        onClick = onClick,
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
-            androidx.compose.material3.Text(
-                title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            )
-            androidx.compose.material3.Text(
-                subtitle,
-                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@androidx.compose.runtime.Composable
-private fun ActiveProfileCard(onOpen: () -> Unit) {
-    val active = remember { V7Store.profiles().firstOrNull { it.id == V7Store.activeProfileId() } }
-    HomeShortcutCard(
-        title = "پروفایل هوشمند: " + (active?.name ?: "انتخاب نشده"),
-        subtitle = "برای تغییر پروفایل بزن",
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onOpen,
-    )
 }

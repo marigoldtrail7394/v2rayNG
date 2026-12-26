@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -168,7 +167,7 @@ fun MainHero(
                     Text(
                         text = stringResource(R.string.x_selected_server),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = primary
                     )
                     Text(
                         text = uiState.selectedServerName.ifBlank {
@@ -193,6 +192,24 @@ fun MainHero(
             }
         }
 
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HeroStatCard(
+                label = stringResource(R.string.x_ping),
+                modifier = Modifier.weight(1f)
+            ) {
+                DelayText(delayMillis = uiState.selectedDelayMillis)
+            }
+            HeroStatCard(
+                label = stringResource(R.string.x_connection_time),
+                modifier = Modifier.weight(1f)
+            ) {
+                ConnectionTimeText(connectedSinceMillis = uiState.connectedSinceMillis)
+            }
+        }
 
         // Session traffic: accumulated by the daemon-process stats poller
         // (the only core-counter reader) and published through multi-process
@@ -218,12 +235,6 @@ fun MainHero(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             HeroStatCard(
-                label = stringResource(R.string.x_connection_time),
-                modifier = Modifier.weight(1f)
-            ) {
-                ConnectionTimeText(connectedSinceMillis = uiState.connectedSinceMillis)
-            }
-            HeroStatCard(
                 label = stringResource(R.string.x_download),
                 iconRes = R.drawable.ic_download_24dp,
                 modifier = Modifier.weight(1f)
@@ -231,7 +242,7 @@ fun MainHero(
                 Text(
                     text = sessionDownloadBytes.toTrafficString(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

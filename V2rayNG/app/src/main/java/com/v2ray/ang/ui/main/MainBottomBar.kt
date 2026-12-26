@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.v2ray.ang.R
 
 /** Real tabs of the main screen; Settings is a destination, not a tab. */
-enum class MainTab { Home, Servers, Lab, History, Security }
+enum class MainTab { Home, Servers }
 
 /**
  * Model 1 floating pill navigation: frosted-glass bar over the content,
@@ -45,15 +45,13 @@ fun MainBottomBar(
     selectedTab: MainTab,
     onHomeClick: () -> Unit,
     onServersClick: () -> Unit,
-    onLabClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         val glassShape = RoundedCornerShape(999.dp)
         Box(
@@ -101,20 +99,6 @@ fun MainBottomBar(
                     onClick = onServersClick
                 )
                 PillNavItem(
-                    label = stringResource(R.string.x_lab),
-                    iconRes = R.drawable.ic_lab_24dp,
-                    selected = selectedTab == MainTab.Lab,
-                    modifier = Modifier.weight(1f),
-                    onClick = onLabClick
-                )
-                PillNavItem(
-                    label = stringResource(R.string.x_history),
-                    iconRes = R.drawable.ic_history_24dp,
-                    selected = selectedTab == MainTab.History,
-                    modifier = Modifier.weight(1f),
-                    onClick = onHistoryClick
-                )
-                PillNavItem(
                     label = stringResource(R.string.title_settings),
                     iconRes = R.drawable.ic_settings_24dp,
                     selected = false,
@@ -135,21 +119,28 @@ private fun PillNavItem(
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(999.dp)
-    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = modifier
             .clip(shape)
             .then(
                 if (selected) {
-                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                    Modifier.background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.95f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.82f)
+                            )
+                        )
+                    )
                 } else {
                     Modifier.background(Color.White.copy(alpha = 0.04f))
                 }
             )
             .border(
                 1.dp,
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                if (selected) Color.White.copy(alpha = 0.35f)
                 else Color.White.copy(alpha = 0.08f),
                 shape
             )
@@ -158,7 +149,7 @@ private fun PillNavItem(
                 role = Role.Tab
                 this.selected = selected
             }
-            .padding(vertical = 13.dp),
+            .padding(vertical = 9.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,10 +159,10 @@ private fun PillNavItem(
                 tint = contentColor,
                 modifier = Modifier.size(17.dp)
             )
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = contentColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1

@@ -484,8 +484,7 @@ object AngConfigManager {
                     return SubscriptionUpdateResult(failureCount = 1)
                 }
             }
-            // v6 security: subscription URLs carry tokens; log host only.
-            LogUtil.i(AppConfig.TAG, "Subscription update: " + ServerIntel.maskUrl(url))
+            LogUtil.i(AppConfig.TAG, url)
             val userAgent = it.subscription.userAgent
             val requestHeaders = it.subscription.requestHeaders
             val proxyUsername = SettingsManager.getSocksUsername()
@@ -536,30 +535,15 @@ object AngConfigManager {
                 }
             }
             if (configText.isEmpty()) {
-                V7Store.recordSubEvent(it.guid, false, "دریافت اشتراک ناموفق بود")
                 return SubscriptionUpdateResult(failureCount = 1)
             }
 
-            val fingerprintsBefore = MmkvManager.decodeServerList(it.guid)
-                .mapNotNull { guid -> MmkvManager.decodeServerConfig(guid) }
-                .map { profile -> ServerIntel.fingerprint(profile) }
-                .toSet()
             val count = parseConfigViaSub(configText, it.guid, false)
             if (count > 0) {
                 it.subscription.lastUpdated = System.currentTimeMillis()
                 // Replaced on every successful update so the box disappears if the panel stops sending the headers.
                 it.subscription.usageInfo = usageInfo
                 MmkvManager.encodeSubscription(it.guid, it.subscription)
-                val fingerprintsAfter = MmkvManager.decodeServerList(it.guid)
-                    .mapNotNull { guid -> MmkvManager.decodeServerConfig(guid) }
-                    .map { profile -> ServerIntel.fingerprint(profile) }
-                    .toSet()
-                val diff = ServerIntel.subscriptionDiff(fingerprintsBefore, fingerprintsAfter)
-                MeasurementStore.recordSubRefresh(it.guid, diff)
-                V7Store.recordSubEvent(
-                    it.guid, true,
-                    "+${diff.added} اضافه، −${diff.removed} حذف، ${diff.kept} ثابت",
-                )
                 LogUtil.i(AppConfig.TAG, "Subscription updated: ${it.subscription.remarks}, $count configs")
                 return SubscriptionUpdateResult(
                     configCount = count,
@@ -567,7 +551,6 @@ object AngConfigManager {
                 )
             } else {
                 // Got response but no valid configs parsed
-                V7Store.recordSubEvent(it.guid, false, "کانفیگ معتبری در پاسخ نبود")
                 return SubscriptionUpdateResult(failureCount = 1)
             }
         } catch (e: Exception) {

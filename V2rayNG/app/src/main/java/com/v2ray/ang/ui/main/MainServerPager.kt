@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +54,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.ui.compose.ReorderableGridItem
 import com.v2ray.ang.ui.compose.ReorderableListItem
+import com.v2ray.ang.ui.compose.colorConfigType
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
 import com.v2ray.ang.ui.compose.verticalScrollbar
@@ -63,7 +63,6 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.math.abs
 import com.v2ray.ang.util.CountryFlag
-import com.v2ray.ang.handler.V7Store
 
 @Composable
 fun GroupPagerPage(
@@ -105,50 +104,9 @@ fun GroupPagerPage(
             remove = onRemoveServer,
         )
     }
-    // v8 precision cleanup: only protocol filter + delay/name sort remain.
-    var protocolFilter by remember(groupId) { mutableStateOf<String?>(null) }
-    var sortMode by remember(groupId) { mutableStateOf(0) } // 0 list, 1 delay, 2 name
-    val protocols = remember(groupState.rows) {
-        groupState.rows.map { it.profile.configType.name }.distinct()
-    }
-    val visibleRows = remember(groupState.rows, protocolFilter, sortMode) {
-        var rows = groupState.rows
-        if (protocolFilter != null) {
-            rows = rows.filter { it.profile.configType.name == protocolFilter }
-        }
-        when (sortMode) {
-            1 -> rows.sortedBy { if (it.testDelayMillis <= 0L) Long.MAX_VALUE else it.testDelayMillis }
-            2 -> rows.sortedBy { it.remarks.lowercase() }
-            else -> rows
-        }
-    }
-    val filtering = protocolFilter != null || sortMode != 0
+    // The subscription card is a proper header above the list, never an
+    // overlay: rows are never hidden underneath it and stay tappable.
     Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            IntelChip(
-                label = protocolFilter ?: stringResource(R.string.x_all),
-                selected = protocolFilter != null,
-                modifier = Modifier.weight(1f)
-            ) {
-                val options = listOf<String?>(null) + protocols
-                val next = (options.indexOf(protocolFilter) + 1) % options.size
-                protocolFilter = options[next]
-            }
-            IntelChip(
-                label = stringResource(
-                    when (sortMode) {
-                        1 -> R.string.x_sort_delay
-                        2 -> R.string.x_sort_name
-                        else -> R.string.x_sort_default
-                    }
-                ),
-                selected = sortMode != 0,
-                modifier = Modifier.weight(1f)
-            ) { sortMode = (sortMode + 1) % 3 }
-        }
         if (usageInfo != null) {
             SubscriptionInfoCard(
                 info = usageInfo,
@@ -159,10 +117,10 @@ fun GroupPagerPage(
         }
         Box(Modifier.weight(1f)) {
             ServerListPage(
-                rows = visibleRows,
+                rows = groupState.rows,
                 selectedGuid = selectedGuid,
                 locateTarget = locateTarget?.takeIf { it.groupId == groupId },
-                canReorder = canReorder && !filtering,
+                canReorder = canReorder,
                 doubleColumnDisplay = doubleColumnDisplay,
                 groupId = groupId,
                 lazyListStates = lazyListStates,
@@ -396,11 +354,7 @@ private fun ServerListItem(
         )
     ) {
         Row(
-            modifier = Modifier.padding(
-                start = 16.dp, end = 8.dp,
-                top = if (V7Store.compactCards()) 6.dp else 12.dp,
-                bottom = if (V7Store.compactCards()) 6.dp else 12.dp,
-            ),
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (row.subscriptionBadge.isNotBlank()) {
@@ -456,40 +410,28 @@ private fun ServerListItem(
                         fontWeight = FontWeight.SemiBold,
                         lineBreak = LineBreak.Paragraph
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     row.typeDescription,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colorConfigType,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (isSelected) {
-                Icon(
-                    painterResource(R.drawable.ic_fab_check),
-                    contentDescription = null,
-                    Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.width(4.dp))
-            }
             if (testResult.isNotEmpty()) {
                 Text(
                     testResult,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
+                    style = MaterialTheme.typography.bodySmall,
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1
                 )
             }
             IconButton(
                 onClick = { actions.more(row.guid, row.profile) },
-                Modifier.size(48.dp)
+                Modifier.size(36.dp)
             ) {
                 Icon(
                     painterResource(R.drawable.ic_more_vert_24dp),
@@ -515,37 +457,5 @@ internal suspend fun PagerState.navigateToPageOptimized(
         animateScrollToPage(target)
     } else {
         scrollToPage(target)
-    }
-}
-
-
-@Composable
-private fun IntelChip(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(999.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-        border = BorderStroke(
-            1.dp,
-            if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outlineVariant
-        )
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(vertical = 13.dp, horizontal = 6.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

@@ -490,8 +490,6 @@ object MmkvManager {
         val aff = decodeServerAffiliationInfo(guid) ?: ServerAffiliationInfo()
         aff.testDelayMillis = testResult
         serverAffStorage.encode(guid, JsonUtil.toJson(aff))
-        // v6: keep real measurement history for health/stability ranking.
-        MeasurementStore.record(guid, testResult)
     }
 
     /**
@@ -972,7 +970,6 @@ object MmkvManager {
     fun encodeSessionTraffic(downloadBytes: Long, uploadBytes: Long) {
         settingsStorage.encode(KEY_SESSION_DOWNLOAD_BYTES, downloadBytes)
         settingsStorage.encode(KEY_SESSION_UPLOAD_BYTES, uploadBytes)
-            MeasurementStore.recordSessionTraffic(downloadBytes, uploadBytes)
     }
 
     /** Returns (downloadBytes, uploadBytes) for the current session. */
