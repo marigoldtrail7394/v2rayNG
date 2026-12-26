@@ -1,0 +1,312 @@
+package com.v2ray.ang.ui.main
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.v2ray.ang.dto.entities.ProfileItem
+import com.v2ray.ang.ui.compose.QRCodeDialog
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+@Composable
+fun MainScreen(
+    mainViewModel: MainViewModel,
+    onAction: (MainAction) -> Unit,
+    onNavigate: (MainDestination) -> Unit,
+) {
+    val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val groups = uiState.groups
+    val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
+    val isRunning = uiState.isRunning
+    val displayText = mainViewModel.formatStatus(uiState.status)
+    val selectedGuid = uiState.selectedGuid
+    val doubleColumnDisplay = uiState.doubleColumnDisplay
+    val confirmRemove = uiState.confirmRemove
+    val shareQRCodeBitmap = uiState.shareQRCodeBitmap
+
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    var selectedTab by rememberSaveable { mutableStateOf(MainTab.Home) }
+    var showSearch by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showDelAllConfirm by remember { mutableStateOf(false) }
+    var showDelDuplicateConfirm by remember { mutableStateOf(false) }
+    var showDelInvalidConfirm by remember { mutableStateOf(false) }
+    var showRemoveConfirm by rememberSaveable(stateSaver = ServerDeleteTarget.Saver) {
+        mutableStateOf<ServerDeleteTarget?>(null)
+    }
+
+    var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
+    val removeServer: (String, String) -> Unit = { guid, profileName ->
+        if (confirmRemove) {
+            showRemoveConfirm = ServerDeleteTarget(guid, profileName)
+        } else {
+            onAction(MainAction.RemoveServer(guid))
+        }
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { groups.size.coerceAtLeast(1) }
+    )
+
+    val lazyListStates = remember { mutableStateMapOf<String, LazyListState>() }
+    val lazyGridStates = remember { mutableStateMapOf<String, LazyGridState>() }
+
+    LaunchedEffect(groups) {
+        val validGroupIds = groups.map { it.id }.toSet()
+        lazyListStates.keys.retainAll(validGroupIds)
+        lazyGridStates.keys.retainAll(validGroupIds)
+    }
+
+    LaunchedEffect(groups, uiState.selectedGroupId) {
+        if (groups.isEmpty()) return@LaunchedEffect
+        val selectedIndex = groups.indexOfFirst { it.id == uiState.selectedGroupId }
+            .takeIf { it >= 0 } ?: 0
+        if (!pagerState.isScrollInProgress && pagerState.settledPage != selectedIndex) {
+            pagerState.scrollToPage(selectedIndex)
+        }
+    }
+
+    val latestGroups by rememberUpdatedState(groups)
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                val currentGroups = latestGroups
+                if (page in currentGroups.indices) {
+                    onAction(MainAction.SelectGroup(currentGroups[page].id))
+                }
+            }
+    }
+
+    LaunchedEffect(uiState.bestServerReadyGuid) {
+        val guid = uiState.bestServerReadyGuid ?: return@LaunchedEffect
+        onAction(MainAction.BestServerHandled)
+        onAction(MainAction.SelectServer(guid))
+        if (!isRunning) onAction(MainAction.ToggleService)
+    }
+
+    MainDialogs(
+        showDelAllConfirm = showDelAllConfirm,
+        onDismissDelAll = { showDelAllConfirm = false },
+        onConfirmDelAll = { showDelAllConfirm = false; onAction(MainAction.RemoveAllServers) },
+        showDelDuplicateConfirm = showDelDuplicateConfirm,
+        onDismissDelDuplicate = { showDelDuplicateConfirm = false },
+        onConfirmDelDuplicate = { showDelDuplicateConfirm = false; onAction(MainAction.RemoveDuplicateServers) },
+        showDelInvalidConfirm = showDelInvalidConfirm,
+        onDismissDelInvalid = { showDelInvalidConfirm = false },
+        onConfirmDelInvalid = { showDelInvalidConfirm = false; onAction(MainAction.RemoveInvalidServers) },
+        showRemoveConfirm = showRemoveConfirm,
+        onDismissRemove = { showRemoveConfirm = null },
+        onConfirmRemove = { guid -> showRemoveConfirm = null; onAction(MainAction.RemoveServer(guid)) }
+    )
+
+    if (shareTarget != null) {
+        val (guid, profile, more) = shareTarget!!
+        ShareMethodDialog(
+            guid = guid,
+            profile = profile,
+            more = more,
+            onDismiss = { shareTarget = null },
+            onAction = onAction,
+            onRemove = removeServer,
+        )
+    }
+    if (shareQRCodeBitmap != null) {
+        QRCodeDialog(bitmap = shareQRCodeBitmap, onDismiss = { onAction(MainAction.DismissQRCodeDialog) })
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            MainDrawerContent(
+                drawerState = drawerState,
+                onNavigate = { route ->
+                    scope.launch { drawerState.close() }
+                    onNavigate(route)
+                }
+            )
+        }
+    ) {
+        // One petrol gradient behind the top bar and content, so the bar
+        // blends into the hero instead of sitting on a solid black band.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color(0xFF0E3B2A),
+                            0.35f to Color(0xFF07231A),
+                            0.72f to Color(0xFF03120C),
+                            1f to Color(0xFF020604)
+                        )
+                    )
+                )
+        ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+            topBar = {
+                MainTopBar(
+                    isLoading = isLoading,
+                    showSearch = showSearch,
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = { query: String ->
+                        searchQuery = query
+                        onAction(MainAction.Search(query))
+                    },
+                    onSearchClose = {
+                        searchQuery = ""
+                        onAction(MainAction.Search(""))
+                        showSearch = false
+                    },
+                    onSearchToggle = { show: Boolean ->
+                        showSearch = show
+                        if (show) selectedTab = MainTab.Servers
+                    },
+                    onMenuClick = { scope.launch { drawerState.open() } },
+                    onAction = onAction,
+                    onMoreMenuAction = { action ->
+                        when (action) {
+                            MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                            MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                            MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                            MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                            MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                            MainMoreMenuAction.LocateSelected -> {
+                                selectedTab = MainTab.Servers
+                                onAction(MainAction.LocateSelectedServer)
+                            }
+                            MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                            MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                            MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                        }
+                    }
+                )
+            },
+            bottomBar = {
+                MainBottomBar(
+                    selectedTab = selectedTab,
+                    onHomeClick = { selectedTab = MainTab.Home },
+                    onServersClick = { selectedTab = MainTab.Servers },
+                    onSettingsClick = { onNavigate(MainDestination.Settings) }
+                )
+            },
+            floatingActionButton = {},
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+              if (selectedTab == MainTab.Home) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 24.dp)
+                ) {
+                    MainHero(
+                        uiState = uiState,
+                        displayText = displayText,
+                        onAction = onAction
+                    )
+                }
+              } else {
+                if (groups.isNotEmpty()) {
+                    if (groups.size > 1) {
+                        GroupTabBar(
+                            groups = groups,
+                            selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
+                            mainViewModel = mainViewModel,
+                            onTabClick = { targetIndex ->
+                                scope.launch {
+                                    pagerState.navigateToPageOptimized(
+                                        targetPage = targetIndex,
+                                        animateAdjacentPage = true
+                                    )
+                                }
+                            }
+                        )
+                    }
+
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.weight(1f),
+                        userScrollEnabled = true,
+                        beyondViewportPageCount = 1,
+                        key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
+                    ) { page ->
+                        val group = groups.getOrNull(page) ?: return@HorizontalPager
+
+                        GroupPagerPage(
+                            groupId = group.id,
+                            mainViewModel = mainViewModel,
+                            selectedGuid = selectedGuid,
+                            locateTarget = uiState.locateTarget,
+                            doubleColumnDisplay = doubleColumnDisplay,
+                            searchQuery = searchQuery,
+                            lazyListStates = lazyListStates,
+                            lazyGridStates = lazyGridStates,
+                            onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
+                            onEditServer = { guid, profile -> onAction(MainAction.EditServer(guid, profile)) },
+                            onShareServer = { guid, profile ->
+                                shareTarget = Triple(guid, profile, false)
+                            },
+                            onMoreServer = { guid, profile ->
+                                shareTarget = Triple(guid, profile, true)
+                            },
+                            onRemoveServer = removeServer,
+                            usageInfo = group.usageInfo,
+                            groupTitle = group.remarks,
+                            onOpenLink = { url -> onAction(MainAction.OpenSubscriptionLink(url)) },
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                top = 8.dp,
+                                end = 16.dp,
+                                bottom = 32.dp
+                            )
+                        )
+                    }
+                }
+              }
+            }
+        }
+        }
+    }
+}
