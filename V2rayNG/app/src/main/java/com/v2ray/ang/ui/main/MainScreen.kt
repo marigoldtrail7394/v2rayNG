@@ -209,10 +209,10 @@ fun MainScreen(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color(0xFF0B332C),
-                            0.35f to Color(0xFF07211C),
-                            0.72f to Color(0xFF04120F),
-                            1f to Color(0xFF030A08)
+                            0f to Color(0xFF14201C),
+                            0.35f to Color(0xFF101613),
+                            0.72f to Color(0xFF0C100F),
+                            1f to Color(0xFF0A0D0C)
                         )
                     )
                 )
@@ -349,20 +349,14 @@ fun MainScreen(
                     )
                 }
               } else if (selectedTab == MainTab.Lab) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    NetworkLabScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-                    ) {
-                        LabExtrasCard(uiState = uiState)
-                        Spacer(modifier = Modifier.padding(bottom = 16.dp))
-                    }
-                }
+                // Single scroll owner: NetworkLabScreen scrolls internally.
+                // Wrapping it in another verticalScroll gave it infinite
+                // height constraints and broke the tab (v8 fix).
+                NetworkLabScreen(
+                    uiState = uiState,
+                    onBack = { selectedTab = MainTab.Home },
+                    extraContent = { LabExtrasCard(uiState = uiState) },
+                )
               } else if (selectedTab == MainTab.History) {
                 HistoryScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
               } else if (selectedTab == MainTab.Security) {
@@ -377,9 +371,7 @@ fun MainScreen(
                     MainHero(
                         uiState = uiState,
                         displayText = displayText,
-                        onAction = onAction,
-                        onOpenLab = { selectedTab = MainTab.Lab },
-                        onOpenSecurity = { selectedTab = MainTab.Security }
+                        onAction = onAction
                     )
                     Column(
                         modifier = Modifier.padding(horizontal = 20.dp),

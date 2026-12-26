@@ -33,7 +33,7 @@ private val LightColor = lightColorScheme(
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFC9F2EA),
     onPrimaryContainer = Color(0xFF03211C),
-    secondary = Color(0xFF00A896),
+    secondary = Color(0xFF7FA398),
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFD6F4EE),
     onSecondaryContainer = Color(0xFF03211C),
@@ -66,15 +66,15 @@ private val LightColor = lightColorScheme(
 )
 
 private val DarkColor = darkColorScheme(
-    primary = Color(0xFF00E0C7),
-    onPrimary = Color(0xFF03211C),
-    primaryContainer = Color(0xFF0B3D36),
-    onPrimaryContainer = Color(0xFFC9F2EA),
+    primary = Color(0xFF5FB3A3),
+    onPrimary = Color(0xFF0A1714),
+    primaryContainer = Color(0xFF1C2E2A),
+    onPrimaryContainer = Color(0xFFC7DDD6),
     secondary = Color(0xFF00A896),
     onSecondary = Color(0xFF03211C),
-    secondaryContainer = Color(0xFF0A2E2A),
-    onSecondaryContainer = Color(0xFFD6F4EE),
-    tertiary = Color(0xFF83D6B5),
+    secondaryContainer = Color(0xFF1E2A27),
+    onSecondaryContainer = Color(0xFFCBDAD4),
+    tertiary = Color(0xFF93B8A8),
     onTertiary = Color(0xFF00382E),
     tertiaryContainer = Color(0xFF005143),
     onTertiaryContainer = Color(0xFFA0F2D0),
@@ -82,24 +82,24 @@ private val DarkColor = darkColorScheme(
     errorContainer = Color(0xFF93000A),
     onError = Color(0xFF690005),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF050807),
-    onBackground = Color(0xFFF4FFFC),
-    surface = Color(0xFF050807),
-    onSurface = Color(0xFFF4FFFC),
-    surfaceVariant = Color(0xFF16211D),
-    onSurfaceVariant = Color(0xFF9FB3AC),
-    outline = Color(0xFF5A6E66),
-    outlineVariant = Color(0xFF1E2B27),
+    background = Color(0xFF0C100F),
+    onBackground = Color(0xFFE4EAE7),
+    surface = Color(0xFF0C100F),
+    onSurface = Color(0xFFE4EAE7),
+    surfaceVariant = Color(0xFF1B2220),
+    onSurfaceVariant = Color(0xFFA7B3AE),
+    outline = Color(0xFF5C6B66),
+    outlineVariant = Color(0xFF242E2A),
     inverseSurface = Color(0xFFF4FFFC),
     inverseOnSurface = Color(0xFF101613),
     inversePrimary = Color(0xFF008F7D),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF00E0C7),
-    surfaceContainerLowest = Color(0xFF030504),
-    surfaceContainerLow = Color(0xFF0A100E),
-    surfaceContainer = Color(0xFF0E1513),
-    surfaceContainerHigh = Color(0xFF141D1A),
-    surfaceContainerHighest = Color(0xFF1A2421),
+    surfaceTint = Color(0xFF5FB3A3),
+    surfaceContainerLowest = Color(0xFF090C0B),
+    surfaceContainerLow = Color(0xFF111614),
+    surfaceContainer = Color(0xFF151B19),
+    surfaceContainerHigh = Color(0xFF1B2220),
+    surfaceContainerHighest = Color(0xFF222B28),
 )
 
 private val XShapes = Shapes(
@@ -123,10 +123,10 @@ private val XTypography = Typography(
 )
 
 // Semantic Colors
-val colorPing = Color(0xFF00C9A7)
-val colorPingRed = Color(0xFFFF5C7A)
-val colorConfigType = Color(0xFF00A896)
-val colorFabActive = Color(0xFF00E0C7)
+val colorPing = Color(0xFF6FBFA9)
+val colorPingRed = Color(0xFFE08A94)
+val colorConfigType = Color(0xFF8FA8A0)
+val colorFabActive = Color(0xFF5FB3A3)
 val colorFabInactiveLight = Color(0xFFD8E2DE)
 val colorFabInactiveDark = Color(0xFF1A2421)
 val dividerColorLight = Color(0x1A101613)
@@ -190,11 +190,11 @@ fun AppTheme(
     // accent swaps primary/secondary only, keeping the black identity.
     val accent = MmkvManager.decodeSettingsString("pref_x7_accent", "petrol")
     val accentColor = when (accent) {
-        "emerald" -> Color(0xFF2EE6A8)
-        "cyan" -> Color(0xFF38D6F5)
-        "violet" -> Color(0xFFB79CFF)
-        "amber" -> Color(0xFFFFC24D)
-        else -> Color(0xFF00E0C7)
+        "emerald" -> Color(0xFF6FBF9A)
+        "cyan" -> Color(0xFF6FA8BC)
+        "violet" -> Color(0xFFA79BC4)
+        "amber" -> Color(0xFFD3AC6B)
+        else -> Color(0xFF5FB3A3)
     }
     val colorScheme = DarkColor.copy(
         primary = accentColor,

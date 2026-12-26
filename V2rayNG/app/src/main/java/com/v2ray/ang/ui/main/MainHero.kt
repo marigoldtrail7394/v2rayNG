@@ -44,9 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.extension.toTrafficString
-import com.v2ray.ang.handler.MeasurementStore
 import com.v2ray.ang.handler.MmkvManager
-import com.v2ray.ang.handler.ServerIntel
 import com.v2ray.ang.util.CountryFlag
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
@@ -62,8 +60,6 @@ fun MainHero(
     uiState: MainUiState,
     displayText: String,
     onAction: (MainAction) -> Unit,
-    onOpenLab: () -> Unit = {},
-    onOpenSecurity: () -> Unit = {},
 ) {
     val isRunning = uiState.isRunning
     val discScale by animateFloatAsState(
@@ -172,7 +168,7 @@ fun MainHero(
                     Text(
                         text = stringResource(R.string.x_selected_server),
                         style = MaterialTheme.typography.labelMedium,
-                        color = primary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = uiState.selectedServerName.ifBlank {
@@ -197,24 +193,6 @@ fun MainHero(
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            HeroStatCard(
-                label = stringResource(R.string.x_ping),
-                modifier = Modifier.weight(1f)
-            ) {
-                DelayText(delayMillis = uiState.selectedDelayMillis)
-            }
-            HeroStatCard(
-                label = stringResource(R.string.x_connection_time),
-                modifier = Modifier.weight(1f)
-            ) {
-                ConnectionTimeText(connectedSinceMillis = uiState.connectedSinceMillis)
-            }
-        }
 
         // Session traffic: accumulated by the daemon-process stats poller
         // (the only core-counter reader) and published through multi-process
@@ -240,6 +218,12 @@ fun MainHero(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             HeroStatCard(
+                label = stringResource(R.string.x_connection_time),
+                modifier = Modifier.weight(1f)
+            ) {
+                ConnectionTimeText(connectedSinceMillis = uiState.connectedSinceMillis)
+            }
+            HeroStatCard(
                 label = stringResource(R.string.x_download),
                 iconRes = R.drawable.ic_download_24dp,
                 modifier = Modifier.weight(1f)
@@ -247,7 +231,7 @@ fun MainHero(
                 Text(
                     text = sessionDownloadBytes.toTrafficString(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -306,26 +290,6 @@ fun MainHero(
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        RankingProfileChips()
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            HeroNavCard(
-                title = stringResource(R.string.x_lab),
-                subtitle = stringResource(R.string.x_lab_sub),
-                modifier = Modifier.weight(1f),
-                onClick = onOpenLab
-            )
-            HeroNavCard(
-                title = stringResource(R.string.x_security),
-                subtitle = stringResource(R.string.x_security_sub),
-                modifier = Modifier.weight(1f),
-                onClick = onOpenSecurity
-            )
-        }
         Spacer(Modifier.height(10.dp))
         HeroToggleRow(
             title = stringResource(R.string.x_data_saver),
@@ -485,85 +449,4 @@ private fun ConnectionTimeText(connectedSinceMillis: Long?) {
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
-}
-
-
-@Composable
-private fun RankingProfileChips() {
-    var profile by remember { mutableStateOf(MeasurementStore.rankingProfile()) }
-    val options = listOf(
-        ServerIntel.RankingProfile.BALANCED to R.string.x_rank_balanced,
-        ServerIntel.RankingProfile.LOW_LATENCY to R.string.x_rank_low_latency,
-        ServerIntel.RankingProfile.STABILITY to R.string.x_rank_stability,
-        ServerIntel.RankingProfile.LOW_DATA to R.string.x_rank_low_data,
-    )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        options.forEach { (value, labelRes) ->
-            val selected = profile == value
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable {
-                        profile = value
-                        MeasurementStore.setRankingProfile(value)
-                    }
-                    .semantics { role = Role.Button },
-                shape = RoundedCornerShape(999.dp),
-                color = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant
-                )
-            ) {
-                Text(
-                    text = stringResource(labelRes),
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroNavCard(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .clickable { onClick() }
-            .semantics { role = Role.Button },
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant
-        )
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.height(3.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }

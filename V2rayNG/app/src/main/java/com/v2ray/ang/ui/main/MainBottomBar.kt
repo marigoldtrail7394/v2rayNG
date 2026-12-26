@@ -135,28 +135,21 @@ private fun PillNavItem(
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(999.dp)
-    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
     else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = modifier
             .clip(shape)
             .then(
                 if (selected) {
-                    Modifier.background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.95f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.82f)
-                            )
-                        )
-                    )
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
                 } else {
                     Modifier.background(Color.White.copy(alpha = 0.04f))
                 }
             )
             .border(
                 1.dp,
-                if (selected) Color.White.copy(alpha = 0.35f)
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
                 else Color.White.copy(alpha = 0.08f),
                 shape
             )
@@ -165,7 +158,7 @@ private fun PillNavItem(
                 role = Role.Tab
                 this.selected = selected
             }
-            .padding(vertical = 9.dp),
+            .padding(vertical = 13.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -173,7 +166,7 @@ private fun PillNavItem(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(17.dp)
             )
             Spacer(Modifier.size(4.dp))
             Text(

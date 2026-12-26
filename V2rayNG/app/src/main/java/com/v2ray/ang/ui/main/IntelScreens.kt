@@ -168,7 +168,11 @@ private fun readNetInfo(context: Context): NetInfo {
 }
 
 @Composable
-fun NetworkLabScreen(uiState: MainUiState, onBack: () -> Unit) {
+fun NetworkLabScreen(
+    uiState: MainUiState,
+    onBack: () -> Unit,
+    extraContent: @Composable () -> Unit = {},
+) {
     val context = LocalContext.current
     var downRate by remember { mutableLongStateOf(0L) }
     var upRate by remember { mutableLongStateOf(0L) }
@@ -272,6 +276,7 @@ fun NetworkLabScreen(uiState: MainUiState, onBack: () -> Unit) {
         }
         DoctorCard(uiState, netInfo, history)
         BackgroundControlsCard()
+        extraContent()
         Spacer(Modifier.height(16.dp))
     }
 }
