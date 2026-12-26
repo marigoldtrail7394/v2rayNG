@@ -234,7 +234,11 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-              if (selectedTab == MainTab.Home) {
+              if (selectedTab == MainTab.Lab) {
+                NetworkLabScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
+              } else if (selectedTab == MainTab.Security) {
+                SecurityScreen(uiState = uiState, onBack = { selectedTab = MainTab.Home })
+              } else if (selectedTab == MainTab.Home) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -244,7 +248,9 @@ fun MainScreen(
                     MainHero(
                         uiState = uiState,
                         displayText = displayText,
-                        onAction = onAction
+                        onAction = onAction,
+                        onOpenLab = { selectedTab = MainTab.Lab },
+                        onOpenSecurity = { selectedTab = MainTab.Security }
                     )
                 }
               } else {

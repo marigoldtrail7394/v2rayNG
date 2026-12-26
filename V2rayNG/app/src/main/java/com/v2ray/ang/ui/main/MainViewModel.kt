@@ -18,6 +18,8 @@ import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.moveItem
+import com.v2ray.ang.handler.MeasurementStore
+import com.v2ray.ang.handler.ServerIntel
 import com.v2ray.ang.handler.SubscriptionInfoParser
 import com.v2ray.ang.ui.base.BaseViewModel
 import com.v2ray.ang.util.LogUtil
@@ -950,8 +952,39 @@ class MainViewModel(
      * (and service restart / connect) goes through the normal actions.
      */
     private fun selectBestServer() {
-        if (currentServers().isEmpty()) {
+        val servers = currentServers()
+        if (servers.isEmpty()) {
             toastError(R.string.x_best_server_none)
+            return
+        }
+        // v6 LOW_DATA profile: pick from fresh stored measurements only,
+        // zero probe traffic. No fresh winner -> say so, never silently
+        // fall back to testing every server.
+        if (MeasurementStore.rankingProfile() == ServerIntel.RankingProfile.LOW_DATA) {
+            val histories = MeasurementStore.allHistory()
+            val winnerGuid = ServerIntel.rank(
+                servers.map { server ->
+                    ServerIntel.Candidate(
+                        server.guid, server.testDelayMillis,
+                        histories[server.guid].orEmpty(),
+                    )
+                },
+                ServerIntel.RankingProfile.LOW_DATA,
+                System.currentTimeMillis(),
+            )
+            val winner = servers.firstOrNull { it.guid == winnerGuid }
+            if (winner == null) {
+                toastError(R.string.x_low_data_none)
+            } else {
+                toastSuccess(
+                    dataSource.getString(
+                        R.string.x_best_server_found,
+                        winner.profile.remarks,
+                        winner.testDelayMillis,
+                    )
+                )
+                _uiState.update { it.copy(bestServerReadyGuid = winner.guid) }
+            }
             return
         }
         toast(R.string.x_best_server_testing)
@@ -965,9 +998,20 @@ class MainViewModel(
         val request = testRequests.completeBulk(requestId) ?: return
         if (pendingBestServerSelection) {
             pendingBestServerSelection = false
-            val best = selectFastestServer(
-                mutableServerGroupState(request.groupId).value.servers
+            val groupServers = mutableServerGroupState(request.groupId).value.servers
+            val histories = MeasurementStore.allHistory()
+            val rankedGuid = ServerIntel.rank(
+                groupServers.map { server ->
+                    ServerIntel.Candidate(
+                        server.guid, server.testDelayMillis,
+                        histories[server.guid].orEmpty(),
+                    )
+                },
+                MeasurementStore.rankingProfile(),
+                System.currentTimeMillis(),
             )
+            val best = groupServers.firstOrNull { it.guid == rankedGuid }
+                ?: selectFastestServer(groupServers)
             if (best == null) {
                 toastError(R.string.x_best_server_none)
             } else {

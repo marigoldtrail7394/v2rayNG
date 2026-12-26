@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.v2ray.ang.R
 
 /** Real tabs of the main screen; Settings is a destination, not a tab. */
-enum class MainTab { Home, Servers }
+enum class MainTab { Home, Servers, Lab, Security }
 
 /**
  * Model 1 floating pill navigation: frosted-glass bar over the content,

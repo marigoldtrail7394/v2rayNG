@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +64,8 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.math.abs
 import com.v2ray.ang.util.CountryFlag
+import com.v2ray.ang.handler.MeasurementStore
+import com.v2ray.ang.handler.ServerIntel
 
 @Composable
 fun GroupPagerPage(
@@ -104,9 +107,65 @@ fun GroupPagerPage(
             remove = onRemoveServer,
         )
     }
-    // The subscription card is a proper header above the list, never an
-    // overlay: rows are never hidden underneath it and stay tappable.
+    // v6 server intelligence controls: favorites, protocol filter, sort.
+    var favoritesOnly by remember(groupId) { mutableStateOf(false) }
+    var protocolFilter by remember(groupId) { mutableStateOf<String?>(null) }
+    var sortMode by remember(groupId) { mutableStateOf(0) } // 0 list, 1 delay, 2 name, 3 health
+    var favoritesTick by remember { mutableStateOf(0) }
+    val favorites = remember(favoritesTick) { MeasurementStore.favorites() }
+    val histories = remember(groupState.rows) { MeasurementStore.allHistory() }
+    val protocols = remember(groupState.rows) {
+        groupState.rows.map { it.profile.configType.name }.distinct()
+    }
+    val visibleRows = remember(groupState.rows, favoritesOnly, protocolFilter, sortMode, favorites) {
+        var rows = groupState.rows
+        if (favoritesOnly) rows = rows.filter { it.guid in favorites }
+        if (protocolFilter != null) {
+            rows = rows.filter { it.profile.configType.name == protocolFilter }
+        }
+        when (sortMode) {
+            1 -> rows.sortedBy { if (it.testDelayMillis <= 0L) Long.MAX_VALUE else it.testDelayMillis }
+            2 -> rows.sortedBy { it.remarks.lowercase() }
+            3 -> rows.sortedByDescending {
+                ServerIntel.healthScore(histories[it.guid].orEmpty(), System.currentTimeMillis()) ?: -1
+            }
+            else -> rows
+        }
+    }
+    val filtering = favoritesOnly || protocolFilter != null || sortMode != 0
     Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IntelChip(
+                label = if (favoritesOnly) "★ " + stringResource(R.string.x_favorites)
+                else "☆ " + stringResource(R.string.x_favorites),
+                selected = favoritesOnly,
+                modifier = Modifier.weight(1f)
+            ) { favoritesOnly = !favoritesOnly }
+            IntelChip(
+                label = protocolFilter ?: stringResource(R.string.x_all),
+                selected = protocolFilter != null,
+                modifier = Modifier.weight(1f)
+            ) {
+                val options = listOf<String?>(null) + protocols
+                val next = (options.indexOf(protocolFilter) + 1) % options.size
+                protocolFilter = options[next]
+            }
+            IntelChip(
+                label = stringResource(
+                    when (sortMode) {
+                        1 -> R.string.x_sort_delay
+                        2 -> R.string.x_sort_name
+                        3 -> R.string.x_sort_health
+                        else -> R.string.x_all
+                    }
+                ),
+                selected = sortMode != 0,
+                modifier = Modifier.weight(1f)
+            ) { sortMode = (sortMode + 1) % 4 }
+        }
         if (usageInfo != null) {
             SubscriptionInfoCard(
                 info = usageInfo,
@@ -117,10 +176,10 @@ fun GroupPagerPage(
         }
         Box(Modifier.weight(1f)) {
             ServerListPage(
-                rows = groupState.rows,
+                rows = visibleRows,
                 selectedGuid = selectedGuid,
                 locateTarget = locateTarget?.takeIf { it.groupId == groupId },
-                canReorder = canReorder,
+                canReorder = canReorder && !filtering,
                 doubleColumnDisplay = doubleColumnDisplay,
                 groupId = groupId,
                 lazyListStates = lazyListStates,
@@ -421,6 +480,38 @@ private fun ServerListItem(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            Column(horizontalAlignment = Alignment.End) {
+                val history = remember(row.guid, row.testDelayMillis) {
+                    MeasurementStore.history(row.guid)
+                }
+                val health = ServerIntel.healthScore(history, System.currentTimeMillis())
+                var isFavorite by remember(row.guid) {
+                    mutableStateOf(row.guid in MeasurementStore.favorites())
+                }
+                Text(
+                    text = if (isFavorite) "★" else "☆",
+                    fontSize = 17.sp,
+                    color = if (isFavorite) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        isFavorite = MeasurementStore.toggleFavorite(row.guid)
+                    }
+                )
+                Text(
+                    text = when {
+                        health == null -> stringResource(R.string.x_unmeasured)
+                        ServerIntel.freshness(history, System.currentTimeMillis()) ==
+                            ServerIntel.Freshness.STALE ->
+                            stringResource(R.string.x_health) + " " + health + " · " +
+                                stringResource(R.string.x_stale)
+                        else -> stringResource(R.string.x_health) + " " + health
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(6.dp))
             if (testResult.isNotEmpty()) {
                 Text(
                     testResult,
@@ -457,5 +548,37 @@ internal suspend fun PagerState.navigateToPageOptimized(
         animateScrollToPage(target)
     } else {
         scrollToPage(target)
+    }
+}
+
+
+@Composable
+private fun IntelChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clickable { onClick() },
+        shape = RoundedCornerShape(999.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

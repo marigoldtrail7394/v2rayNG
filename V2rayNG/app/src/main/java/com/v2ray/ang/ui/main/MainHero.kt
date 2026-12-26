@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,7 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.extension.toTrafficString
+import com.v2ray.ang.handler.MeasurementStore
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.ServerIntel
 import com.v2ray.ang.util.CountryFlag
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
@@ -59,6 +62,8 @@ fun MainHero(
     uiState: MainUiState,
     displayText: String,
     onAction: (MainAction) -> Unit,
+    onOpenLab: () -> Unit = {},
+    onOpenSecurity: () -> Unit = {},
 ) {
     val isRunning = uiState.isRunning
     val discScale by animateFloatAsState(
@@ -302,6 +307,26 @@ fun MainHero(
         }
 
         Spacer(Modifier.height(10.dp))
+        RankingProfileChips()
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HeroNavCard(
+                title = stringResource(R.string.x_lab),
+                subtitle = stringResource(R.string.x_lab_sub),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenLab
+            )
+            HeroNavCard(
+                title = stringResource(R.string.x_security),
+                subtitle = stringResource(R.string.x_security_sub),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenSecurity
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         HeroToggleRow(
             title = stringResource(R.string.x_data_saver),
             subtitle = stringResource(R.string.x_data_saver_sub),
@@ -460,4 +485,85 @@ private fun ConnectionTimeText(connectedSinceMillis: Long?) {
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
+}
+
+
+@Composable
+private fun RankingProfileChips() {
+    var profile by remember { mutableStateOf(MeasurementStore.rankingProfile()) }
+    val options = listOf(
+        ServerIntel.RankingProfile.BALANCED to R.string.x_rank_balanced,
+        ServerIntel.RankingProfile.LOW_LATENCY to R.string.x_rank_low_latency,
+        ServerIntel.RankingProfile.STABILITY to R.string.x_rank_stability,
+        ServerIntel.RankingProfile.LOW_DATA to R.string.x_rank_low_data,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { (value, labelRes) ->
+            val selected = profile == value
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable {
+                        profile = value
+                        MeasurementStore.setRankingProfile(value)
+                    }
+                    .semantics { role = Role.Button },
+                shape = RoundedCornerShape(999.dp),
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+                )
+            ) {
+                Text(
+                    text = stringResource(labelRes),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroNavCard(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .clickable { onClick() }
+            .semantics { role = Role.Button },
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }

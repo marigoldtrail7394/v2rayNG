@@ -587,6 +587,24 @@
     <string name="x_data_saver_sub">ایران مستقیم، تبلیغات مسدود، بدون آپدیت و تست خودکار پس‌زمینه؛ بدون کم کردن سرعت</string>
     <string name="x_notification">اعلان اتصال</string>
     <string name="x_notification_sub">نمایش سرعت و مصرف در اعلان</string>
+    <string name="x_lab">آزمایشگاه شبکه</string>
+    <string name="x_lab_sub">سرعت لحظه‌ای، تاریخچه پینگ، پزشک شبکه</string>
+    <string name="x_security">امنیت و حریم خصوصی</string>
+    <string name="x_security_sub">مجوزها، داده محلی، هشدار TLS</string>
+    <string name="x_rank_balanced">متعادل</string>
+    <string name="x_rank_low_latency">کم‌پینگ</string>
+    <string name="x_rank_stability">پایداری</string>
+    <string name="x_rank_low_data">کم‌مصرف</string>
+    <string name="x_low_data_none">سرور تازه اندازه‌گیری‌شده نیست؛ اول یه تست بگیر</string>
+    <string name="x_favorites">علاقه‌مندی‌ها</string>
+    <string name="x_all">همه</string>
+    <string name="x_sort_delay">مرتب: پینگ</string>
+    <string name="x_sort_name">مرتب: اسم</string>
+    <string name="x_sort_health">مرتب: سلامت</string>
+    <string name="x_health">سلامت</string>
+    <string name="x_unmeasured">اندازه‌گیری نشده</string>
+    <string name="x_stale">قدیمی</string>
+    <string name="x_back">برگرد</string>
     <string name="x_applies_next_connect">از اتصال بعدی اعمال می‌شه</string>
 
 </resources>
