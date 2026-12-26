@@ -599,6 +599,7 @@
     <string name="x_low_data_none">No fresh measured server; run a test first</string>
     <string name="x_favorites">Favorites</string>
     <string name="x_all">All</string>
+    <string name="x_sort_default">Sort: default</string>
     <string name="x_sort_delay">Sort: delay</string>
     <string name="x_sort_name">Sort: name</string>
     <string name="x_sort_health">Sort: health</string>

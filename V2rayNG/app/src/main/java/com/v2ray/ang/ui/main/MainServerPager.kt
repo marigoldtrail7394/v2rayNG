@@ -55,7 +55,6 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.ui.compose.ReorderableGridItem
 import com.v2ray.ang.ui.compose.ReorderableListItem
-import com.v2ray.ang.ui.compose.colorConfigType
 import com.v2ray.ang.ui.compose.colorPing
 import com.v2ray.ang.ui.compose.colorPingRed
 import com.v2ray.ang.ui.compose.verticalScrollbar
@@ -64,9 +63,7 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.math.abs
 import com.v2ray.ang.util.CountryFlag
-import com.v2ray.ang.handler.MeasurementStore
 import com.v2ray.ang.handler.V7Store
-import com.v2ray.ang.handler.ServerIntel
 
 @Composable
 fun GroupPagerPage(
@@ -108,49 +105,29 @@ fun GroupPagerPage(
             remove = onRemoveServer,
         )
     }
-    // v6 server intelligence controls: favorites, protocol filter, sort.
-    var favoritesOnly by remember(groupId) { mutableStateOf(false) }
+    // v8 precision cleanup: only protocol filter + delay/name sort remain.
     var protocolFilter by remember(groupId) { mutableStateOf<String?>(null) }
-    var sortMode by remember(groupId) { mutableStateOf(0) } // 0 list, 1 delay, 2 name, 3 health
-    var favoritesTick by remember { mutableStateOf(0) }
-    var labelFilter by remember(groupId) { mutableStateOf<String?>(null) }
-    val allLabels = remember(groupState.rows) { V7Store.allLabels() }
-    val labelOptions = remember(allLabels) { allLabels.values.distinct() }
-    val favorites = remember(favoritesTick) { MeasurementStore.favorites() }
-    val histories = remember(groupState.rows) { MeasurementStore.allHistory() }
+    var sortMode by remember(groupId) { mutableStateOf(0) } // 0 list, 1 delay, 2 name
     val protocols = remember(groupState.rows) {
         groupState.rows.map { it.profile.configType.name }.distinct()
     }
-    val visibleRows = remember(groupState.rows, favoritesOnly, protocolFilter, sortMode, favorites, labelFilter, allLabels) {
+    val visibleRows = remember(groupState.rows, protocolFilter, sortMode) {
         var rows = groupState.rows
-        if (favoritesOnly) rows = rows.filter { it.guid in favorites }
         if (protocolFilter != null) {
             rows = rows.filter { it.profile.configType.name == protocolFilter }
-        }
-        if (labelFilter != null) {
-            rows = rows.filter { allLabels[it.guid] == labelFilter }
         }
         when (sortMode) {
             1 -> rows.sortedBy { if (it.testDelayMillis <= 0L) Long.MAX_VALUE else it.testDelayMillis }
             2 -> rows.sortedBy { it.remarks.lowercase() }
-            3 -> rows.sortedByDescending {
-                ServerIntel.healthScore(histories[it.guid].orEmpty(), System.currentTimeMillis()) ?: -1
-            }
             else -> rows
         }
     }
-    val filtering = favoritesOnly || protocolFilter != null || sortMode != 0 || labelFilter != null
+    val filtering = protocolFilter != null || sortMode != 0
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            IntelChip(
-                label = if (favoritesOnly) "★ " + stringResource(R.string.x_favorites)
-                else "☆ " + stringResource(R.string.x_favorites),
-                selected = favoritesOnly,
-                modifier = Modifier.weight(1f)
-            ) { favoritesOnly = !favoritesOnly }
             IntelChip(
                 label = protocolFilter ?: stringResource(R.string.x_all),
                 selected = protocolFilter != null,
@@ -161,26 +138,16 @@ fun GroupPagerPage(
                 protocolFilter = options[next]
             }
             IntelChip(
-                label = labelFilter?.let { "🏷 $it" } ?: "🏷 برچسب",
-                selected = labelFilter != null,
-                modifier = Modifier.weight(1f)
-            ) {
-                val options = listOf<String?>(null) + labelOptions
-                val next = (options.indexOf(labelFilter) + 1) % options.size
-                labelFilter = options[next]
-            }
-            IntelChip(
                 label = stringResource(
                     when (sortMode) {
                         1 -> R.string.x_sort_delay
                         2 -> R.string.x_sort_name
-                        3 -> R.string.x_sort_health
-                        else -> R.string.x_all
+                        else -> R.string.x_sort_default
                     }
                 ),
                 selected = sortMode != 0,
                 modifier = Modifier.weight(1f)
-            ) { sortMode = (sortMode + 1) % 4 }
+            ) { sortMode = (sortMode + 1) % 3 }
         }
         if (usageInfo != null) {
             SubscriptionInfoCard(
@@ -489,83 +456,40 @@ private fun ServerListItem(
                         fontWeight = FontWeight.SemiBold,
                         lineBreak = LineBreak.Paragraph
                     ),
-                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     row.typeDescription,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorConfigType,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val xLabel = remember(row.guid) { V7Store.label(row.guid) }
-                if (!xLabel.isNullOrBlank()) {
-                    Text(
-                        "🏷 " + xLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
-            Column(horizontalAlignment = Alignment.End) {
-                val history = remember(row.guid, row.testDelayMillis) {
-                    MeasurementStore.history(row.guid)
-                }
-                val health = ServerIntel.healthScore(history, System.currentTimeMillis())
-                var isFavorite by remember(row.guid) {
-                    mutableStateOf(row.guid in MeasurementStore.favorites())
-                }
-                var inCompare by remember(row.guid) {
-                    mutableStateOf(row.guid in V7Store.compareSelection())
-                }
-                Text(
-                    text = if (inCompare) "⚖✓" else "⚖",
-                    fontSize = 14.sp,
-                    color = if (inCompare) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clickable {
-                        V7Store.toggleCompare(row.guid)
-                        inCompare = row.guid in V7Store.compareSelection()
-                    }
+            if (isSelected) {
+                Icon(
+                    painterResource(R.drawable.ic_fab_check),
+                    contentDescription = null,
+                    Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = if (isFavorite) "★" else "☆",
-                    fontSize = 17.sp,
-                    color = if (isFavorite) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clickable {
-                        isFavorite = MeasurementStore.toggleFavorite(row.guid)
-                    }
-                )
-                Text(
-                    text = when {
-                        health == null -> stringResource(R.string.x_unmeasured)
-                        ServerIntel.freshness(history, System.currentTimeMillis()) ==
-                            ServerIntel.Freshness.STALE ->
-                            stringResource(R.string.x_health) + " " + health + " · " +
-                                stringResource(R.string.x_stale)
-                        else -> stringResource(R.string.x_health) + " " + health
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
+                Spacer(Modifier.width(4.dp))
             }
-            Spacer(Modifier.width(6.dp))
             if (testResult.isNotEmpty()) {
                 Text(
                     testResult,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1
                 )
             }
             IconButton(
                 onClick = { actions.more(row.guid, row.profile) },
-                Modifier.size(36.dp)
+                Modifier.size(48.dp)
             ) {
                 Icon(
                     painterResource(R.drawable.ic_more_vert_24dp),
@@ -615,7 +539,7 @@ private fun IntelChip(
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
+            modifier = Modifier.padding(vertical = 13.dp, horizontal = 6.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             style = MaterialTheme.typography.labelMedium,
             color = if (selected) MaterialTheme.colorScheme.onPrimary

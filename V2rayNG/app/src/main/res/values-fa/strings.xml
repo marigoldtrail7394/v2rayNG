@@ -598,6 +598,7 @@
     <string name="x_low_data_none">سرور تازه اندازه‌گیری‌شده نیست؛ اول یه تست بگیر</string>
     <string name="x_favorites">علاقه‌مندی‌ها</string>
     <string name="x_all">همه</string>
+    <string name="x_sort_default">مرتب: پیش‌فرض</string>
     <string name="x_sort_delay">مرتب: پینگ</string>
     <string name="x_sort_name">مرتب: اسم</string>
     <string name="x_sort_health">مرتب: سلامت</string>
