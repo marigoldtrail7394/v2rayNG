@@ -14,7 +14,7 @@ jobs:
         shell: bash
         run: |
           git -c core.autocrlf=false clone --depth 1 --branch 7.25.6 https://github.com/2dust/v2rayN.git upstream
-          cd upstream && git -c core.autocrlf=false apply ../windows-x/v2rayng-x.patch && git diff --stat
+          python windows-x/apply.py upstream && cd upstream && git diff --stat
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
