@@ -1,0 +1,54 @@
+name: build v2rayNG X windows
+on:
+  push:
+    branches: [windows-x]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone v2rayN 7.25.6 and apply X patch
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 7.25.6 https://github.com/2dust/v2rayN.git upstream
+          cd upstream && git apply ../windows-x/v2rayng-x.patch && git diff --stat
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish win-x64 self-contained
+        shell: bash
+        working-directory: upstream/v2rayN
+        run: |
+          dotnet publish ./v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o "$GITHUB_WORKSPACE/out"
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o "$GITHUB_WORKSPACE/out"
+      - name: Add cores, strip, package
+        shell: bash
+        run: |
+          curl -L -o core.zip https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip
+          mkdir -p core && cd core && unzip -q ../core.zip && cd ..
+          ls core
+          # core zip contains a top folder with bin/ etc; merge its contents into out
+          SRC=$(find core -maxdepth 2 -name bin -type d | head -1 | xargs dirname)
+          echo "core src: $SRC"
+          cp -r "$SRC"/. out/
+          find out -name '*.pdb' -delete
+          cp windows-x/README-FA.txt out/
+          ls -la out | head -30
+          mkdir -p pkg/v2rayNG-X && cp -r out/. pkg/v2rayNG-X/
+          cd pkg && 7z a -tZip -mx=9 ../v2rayNG-X-windows-x64.zip v2rayNG-X >/dev/null && cd ..
+          ls -la v2rayNG-X-windows-x64.zip
+          sha256sum v2rayNG-X-windows-x64.zip
+      - name: Publish zip to build-output branch
+        shell: bash
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan build-output-win
+          git rm -rf . >/dev/null 2>&1 || true
+          cp v2rayNG-X-windows-x64.zip .
+          git add v2rayNG-X-windows-x64.zip
+          git commit -m "v2rayNG X windows build"
+          git push -f origin build-output-win
