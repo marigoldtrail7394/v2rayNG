@@ -1,0 +1,13 @@
+  Determining projects to restore...
+D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN.csproj : warning NU1903: Package 'YamlDotNet' 18.1.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r5w3-c3gf-w53h
+D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib\ServiceLib.csproj : warning NU1903: Package 'YamlDotNet' 18.1.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r5w3-c3gf-w53h [D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN.csproj]
+  Restored D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib.UdpTest\ServiceLib.UdpTest.csproj (in 27.81 sec).
+  Restored D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN.csproj (in 27.91 sec).
+  Restored D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib\ServiceLib.csproj (in 27.91 sec).
+D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN.csproj : warning NU1903: Package 'YamlDotNet' 18.1.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r5w3-c3gf-w53h
+D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib\ServiceLib.csproj : warning NU1903: Package 'YamlDotNet' 18.1.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r5w3-c3gf-w53h
+  ServiceLib.UdpTest -> D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib.UdpTest\bin\Release\net10.0\ServiceLib.UdpTest.dll
+  ServiceLib -> D:\a\v2rayNG\v2rayNG\v2rayN\ServiceLib\bin\Release\net10.0\ServiceLib.dll
+D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN_zpcr1xcw_wpftmp.csproj : warning NU1903: Package 'YamlDotNet' 18.1.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r5w3-c3gf-w53h
+D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\Views\MainWindow.xaml(406,49): error CS0102: The type 'MainWindow' already contains a definition for 'btnNewUpdate' [D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN_zpcr1xcw_wpftmp.csproj]
+D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\Views\MainWindow.xaml(402,57): error CS0102: The type 'MainWindow' already contains a definition for 'pbTheme' [D:\a\v2rayNG\v2rayNG\v2rayN\v2rayN\v2rayN_zpcr1xcw_wpftmp.csproj]
