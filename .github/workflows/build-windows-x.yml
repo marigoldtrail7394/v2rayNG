@@ -28,19 +28,21 @@ jobs:
         shell: bash
         run: |
           curl -L -o core.zip https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip
-          mkdir -p core && cd core && unzip -q ../core.zip && cd ..
-          ls core
-          # core zip contains a top folder with bin/ etc; merge its contents into out
-          SRC=$(find core -maxdepth 2 -name bin -type d | head -1 | xargs dirname)
-          echo "core src: $SRC"
-          cp -r "$SRC"/. out/
+          python -c "import zipfile; zipfile.ZipFile('core.zip').extractall('core')"
+          cp -r core/v2rayN-windows-64/. out/
           find out -name '*.pdb' -delete
           cp windows-x/README-FA.txt out/
-          ls -la out | head -30
-          mkdir -p pkg/v2rayNG-X && cp -r out/. pkg/v2rayNG-X/
-          cd pkg && 7z a -tZip -mx=9 ../v2rayNG-X-windows-x64.zip v2rayNG-X >/dev/null && cd ..
-          ls -la v2rayNG-X-windows-x64.zip
-          sha256sum v2rayNG-X-windows-x64.zip
+          ls out
+          python - <<'PY'
+          import zipfile, os, hashlib
+          with zipfile.ZipFile('v2rayNG-X-windows-x64.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+              for root,dirs,files in os.walk('out'):
+                  for f in files:
+                      full=os.path.join(root,f)
+                      z.write(full, os.path.join('v2rayNG-X', os.path.relpath(full,'out')))
+          data=open('v2rayNG-X-windows-x64.zip','rb').read()
+          print(len(data), hashlib.sha256(data).hexdigest())
+          PY
       - name: Publish zip to build-output branch
         shell: bash
         run: |
