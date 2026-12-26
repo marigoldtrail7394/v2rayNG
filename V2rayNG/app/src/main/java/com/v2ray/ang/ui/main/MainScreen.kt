@@ -169,10 +169,10 @@ fun MainScreen(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color(0xFF0B332C),
-                            0.35f to Color(0xFF07211C),
-                            0.72f to Color(0xFF04120F),
-                            1f to Color(0xFF030A08)
+                            0f to Color(0xFF0E3B2A),
+                            0.35f to Color(0xFF07231A),
+                            0.72f to Color(0xFF03120C),
+                            1f to Color(0xFF020604)
                         )
                     )
                 )

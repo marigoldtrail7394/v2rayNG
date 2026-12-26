@@ -66,40 +66,42 @@ private val LightColor = lightColorScheme(
 )
 
 private val DarkColor = darkColorScheme(
-    primary = Color(0xFF00E0C7),
-    onPrimary = Color(0xFF03211C),
-    primaryContainer = Color(0xFF0B3D36),
-    onPrimaryContainer = Color(0xFFC9F2EA),
-    secondary = Color(0xFF00A896),
-    onSecondary = Color(0xFF03211C),
-    secondaryContainer = Color(0xFF0A2E2A),
-    onSecondaryContainer = Color(0xFFD6F4EE),
-    tertiary = Color(0xFF83D6B5),
-    onTertiary = Color(0xFF00382E),
-    tertiaryContainer = Color(0xFF005143),
-    onTertiaryContainer = Color(0xFFA0F2D0),
+    // v10 black + emerald: near-black base, deep green surfaces, emerald
+    // accent used strategically (connect/selected/CTA), soft off-white text.
+    primary = Color(0xFF2ECC8F),
+    onPrimary = Color(0xFF032117),
+    primaryContainer = Color(0xFF0B3D2A),
+    onPrimaryContainer = Color(0xFFB9F0D8),
+    secondary = Color(0xFF7FB8A4),
+    onSecondary = Color(0xFF0A241B),
+    secondaryContainer = Color(0xFF123128),
+    onSecondaryContainer = Color(0xFFCFE8DC),
+    tertiary = Color(0xFFA7D7C5),
+    onTertiary = Color(0xFF123128),
+    tertiaryContainer = Color(0xFF1A4534),
+    onTertiaryContainer = Color(0xFFD2F2E2),
     error = Color(0xFFFFB4AB),
     errorContainer = Color(0xFF93000A),
     onError = Color(0xFF690005),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF050807),
-    onBackground = Color(0xFFF4FFFC),
-    surface = Color(0xFF050807),
-    onSurface = Color(0xFFF4FFFC),
-    surfaceVariant = Color(0xFF16211D),
-    onSurfaceVariant = Color(0xFF9FB3AC),
-    outline = Color(0xFF5A6E66),
-    outlineVariant = Color(0xFF1E2B27),
-    inverseSurface = Color(0xFFF4FFFC),
-    inverseOnSurface = Color(0xFF101613),
-    inversePrimary = Color(0xFF008F7D),
+    background = Color(0xFF030806),
+    onBackground = Color(0xFFEDF5F0),
+    surface = Color(0xFF07110D),
+    onSurface = Color(0xFFEDF5F0),
+    surfaceVariant = Color(0xFF12241B),
+    onSurfaceVariant = Color(0xFFA9BDB2),
+    outline = Color(0xFF3E5A4E),
+    outlineVariant = Color(0xFF1E352A),
+    inverseSurface = Color(0xFFEDF5F0),
+    inverseOnSurface = Color(0xFF0A1712),
+    inversePrimary = Color(0xFF0E7A55),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF00E0C7),
-    surfaceContainerLowest = Color(0xFF030504),
-    surfaceContainerLow = Color(0xFF0A100E),
-    surfaceContainer = Color(0xFF0E1513),
-    surfaceContainerHigh = Color(0xFF141D1A),
-    surfaceContainerHighest = Color(0xFF1A2421),
+    surfaceTint = Color(0xFF2ECC8F),
+    surfaceContainerLowest = Color(0xFF020504),
+    surfaceContainerLow = Color(0xFF0A1712),
+    surfaceContainer = Color(0xFF0E1F18),
+    surfaceContainerHigh = Color(0xFF132A20),
+    surfaceContainerHighest = Color(0xFF1A3528),
 )
 
 private val XShapes = Shapes(
@@ -123,12 +125,12 @@ private val XTypography = Typography(
 )
 
 // Semantic Colors
-val colorPing = Color(0xFF00C9A7)
+val colorPing = Color(0xFF2ECC8F)
 val colorPingRed = Color(0xFFFF5C7A)
-val colorConfigType = Color(0xFF00A896)
-val colorFabActive = Color(0xFF00E0C7)
+val colorConfigType = Color(0xFF7FB8A4)
+val colorFabActive = Color(0xFF2ECC8F)
 val colorFabInactiveLight = Color(0xFFD8E2DE)
-val colorFabInactiveDark = Color(0xFF1A2421)
+val colorFabInactiveDark = Color(0xFF132A20)
 val dividerColorLight = Color(0x1A101613)
 val dividerColorDark = Color(0x14FFFFFF)
 
