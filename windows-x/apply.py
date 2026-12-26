@@ -43,8 +43,8 @@ patch('v2rayN/ServiceLib/Handler/ConfigHandler.cs',
 "            Sort = maxSort + 3,\n        };\n        await AddBatchRoutingRules(item1,",
 "            Sort = maxSort + 4,\n        };\n        await AddBatchRoutingRules(item1,")
 patch('v2rayN/ServiceLib/Handler/ConfigHandler.cs',
-"            await SetDefaultRouting(config, item2);",
-"            await SetDefaultRouting(config, itemSaver);")
+"        if (!blImportAdvancedRules)\n        {\n            await SetDefaultRouting(config, item2);\n        }",
+"        if (!blImportAdvancedRules)\n        {\n            await SetDefaultRouting(config, itemSaver);\n        }")
 patch('v2rayN/v2rayN/Views/MainWindow.xaml','Title="v2rayN"','Title="v2rayNG X"')
 icons = pathlib.Path(__file__).parent / 'icons'
 for ico in icons.glob('*.ico'):
