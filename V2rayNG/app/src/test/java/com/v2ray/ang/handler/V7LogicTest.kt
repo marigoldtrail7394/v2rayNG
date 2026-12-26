@@ -326,4 +326,15 @@ class V7LogicTest {
         // Clock skew (end before start) contributes zero duration.
         assertEquals(0L, session(start = 5_000L, end = 1_000L).durationMillis)
     }
+
+    @Test
+    fun systemUiStateMapping() {
+        assertEquals("active", V7Logic.tileStateName(true))
+        assertEquals("inactive", V7Logic.tileStateName(false))
+        assertEquals("متصل · NL-1", V7Logic.notificationTitle("NL-1", "v2rayNG X"))
+        assertEquals("v2rayNG X", V7Logic.notificationTitle("  ", "v2rayNG X"))
+        assertEquals("v2rayNG X", V7Logic.notificationTitle(null, "v2rayNG X"))
+        assertEquals("00:00:00", V7Logic.formatDuration(-5))
+        assertEquals("01:02:03", V7Logic.formatDuration(3723))
+    }
 }

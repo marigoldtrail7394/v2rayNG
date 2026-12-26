@@ -30,17 +30,24 @@ class QSTileService : TileService() {
      * @param state The state to set.
      */
     fun setState(state: Int) {
-        qsTile?.icon = Icon.createWithResource(applicationContext, R.drawable.ic_stat_x)
+        qsTile?.icon = Icon.createWithResource(applicationContext, R.drawable.ic_stat_v)
         qsTile?.label = getString(R.string.app_name)
         if (state == Tile.STATE_INACTIVE) {
             qsTile?.state = Tile.STATE_INACTIVE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                qsTile?.subtitle = null
+                qsTile?.subtitle = "قطع"
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                qsTile?.stateDescription = "قطع، برای اتصال بزن"
             }
         } else if (state == Tile.STATE_ACTIVE) {
             qsTile?.state = Tile.STATE_ACTIVE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 qsTile?.subtitle = CoreServiceManager.getRunningServerName()
+                    ?.takeIf { it.isNotBlank() } ?: "متصل"
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                qsTile?.stateDescription = "متصل، برای قطع بزن"
             }
         }
 
@@ -85,7 +92,9 @@ class QSTileService : TileService() {
      */
     override fun onClick() {
         super.onClick()
-        when (qsTile.state) {
+        // Re-sync from real service state first; never act on a stale tile.
+        val running = CoreServiceManager.isRunning()
+        when (if (running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE) {
             Tile.STATE_INACTIVE -> {
                 LauncherManager.startServiceFromToggle(this)
             }

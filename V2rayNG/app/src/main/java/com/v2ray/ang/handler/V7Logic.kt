@@ -366,4 +366,22 @@ object V7Logic {
         if (start == end) return false
         return if (start < end) h in start until end else h >= start || h < end
     }
+
+    // ---- system UI state mapping (QS tile / notification) -------------
+
+    /** Tile state name from real service state; never stale-guessed. */
+    fun tileStateName(isRunning: Boolean): String =
+        if (isRunning) "active" else "inactive"
+
+    /** Notification title hierarchy: status > server > app name. */
+    fun notificationTitle(serverName: String?, appName: String): String {
+        val server = serverName?.trim().orEmpty()
+        return if (server.isNotBlank()) "متصل · $server" else appName
+    }
+
+    /** HH:MM:SS duration, clamped at zero. */
+    fun formatDuration(totalSeconds: Long): String {
+        val sec = totalSeconds.coerceAtLeast(0L)
+        return "%02d:%02d:%02d".format(sec / 3600, (sec % 3600) / 60, sec % 60)
+    }
 }
