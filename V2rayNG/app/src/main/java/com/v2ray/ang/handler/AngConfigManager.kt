@@ -536,6 +536,7 @@ object AngConfigManager {
                 }
             }
             if (configText.isEmpty()) {
+                V7Store.recordSubEvent(it.guid, false, "دریافت اشتراک ناموفق بود")
                 return SubscriptionUpdateResult(failureCount = 1)
             }
 
@@ -553,9 +554,11 @@ object AngConfigManager {
                     .mapNotNull { guid -> MmkvManager.decodeServerConfig(guid) }
                     .map { profile -> ServerIntel.fingerprint(profile) }
                     .toSet()
-                MeasurementStore.recordSubRefresh(
-                    it.guid,
-                    ServerIntel.subscriptionDiff(fingerprintsBefore, fingerprintsAfter),
+                val diff = ServerIntel.subscriptionDiff(fingerprintsBefore, fingerprintsAfter)
+                MeasurementStore.recordSubRefresh(it.guid, diff)
+                V7Store.recordSubEvent(
+                    it.guid, true,
+                    "+${diff.added} اضافه، −${diff.removed} حذف، ${diff.kept} ثابت",
                 )
                 LogUtil.i(AppConfig.TAG, "Subscription updated: ${it.subscription.remarks}, $count configs")
                 return SubscriptionUpdateResult(
@@ -564,6 +567,7 @@ object AngConfigManager {
                 )
             } else {
                 // Got response but no valid configs parsed
+                V7Store.recordSubEvent(it.guid, false, "کانفیگ معتبری در پاسخ نبود")
                 return SubscriptionUpdateResult(failureCount = 1)
             }
         } catch (e: Exception) {

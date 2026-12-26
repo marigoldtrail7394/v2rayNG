@@ -608,4 +608,10 @@
     <string name="x_back">Back</string>
     <string name="x_applies_next_connect">Applies from the next connection</string>
 
+    <string name="x_history">History</string>
+    <string name="x_tools">Tools</string>
+    <string name="x_tools_sub">Compare, profiles, diagnostics, customize</string>
+    <string name="x_diagnostics">Diagnostics</string>
+    <string name="x_diagnostics_sub">Run real network checks</string>
+
 </resources>

@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.v2ray.ang.R
 
 /** Real tabs of the main screen; Settings is a destination, not a tab. */
-enum class MainTab { Home, Servers, Lab, Security }
+enum class MainTab { Home, Servers, Lab, History, Security }
 
 /**
  * Model 1 floating pill navigation: frosted-glass bar over the content,
@@ -45,13 +45,15 @@ fun MainBottomBar(
     selectedTab: MainTab,
     onHomeClick: () -> Unit,
     onServersClick: () -> Unit,
+    onLabClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 10.dp)
     ) {
         val glassShape = RoundedCornerShape(999.dp)
         Box(
@@ -97,6 +99,20 @@ fun MainBottomBar(
                     selected = selectedTab == MainTab.Servers,
                     modifier = Modifier.weight(1f),
                     onClick = onServersClick
+                )
+                PillNavItem(
+                    label = stringResource(R.string.x_lab),
+                    iconRes = R.drawable.ic_lab_24dp,
+                    selected = selectedTab == MainTab.Lab,
+                    modifier = Modifier.weight(1f),
+                    onClick = onLabClick
+                )
+                PillNavItem(
+                    label = stringResource(R.string.x_history),
+                    iconRes = R.drawable.ic_history_24dp,
+                    selected = selectedTab == MainTab.History,
+                    modifier = Modifier.weight(1f),
+                    onClick = onHistoryClick
                 )
                 PillNavItem(
                     label = stringResource(R.string.title_settings),
@@ -157,12 +173,12 @@ private fun PillNavItem(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(17.dp)
+                modifier = Modifier.size(15.dp)
             )
-            Spacer(Modifier.size(6.dp))
+            Spacer(Modifier.size(4.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = contentColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1

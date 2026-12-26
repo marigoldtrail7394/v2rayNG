@@ -186,8 +186,21 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     // Always the X dark scheme: dynamic/light schemes break the black
-    // model-1 surfaces (dark text on dark cards).
-    val colorScheme = DarkColor
+    // model-1 surfaces (dark text on dark cards). v7 customization studio
+    // accent swaps primary/secondary only, keeping the black identity.
+    val accent = MmkvManager.decodeSettingsString("pref_x7_accent", "petrol")
+    val accentColor = when (accent) {
+        "emerald" -> Color(0xFF2EE6A8)
+        "cyan" -> Color(0xFF38D6F5)
+        "violet" -> Color(0xFFB79CFF)
+        "amber" -> Color(0xFFFFC24D)
+        else -> Color(0xFF00E0C7)
+    }
+    val colorScheme = DarkColor.copy(
+        primary = accentColor,
+        secondary = accentColor.copy(alpha = 0.85f),
+        surfaceTint = accentColor,
+    )
     val snackbarController = rememberAppSnackbarController()
 
     val view = LocalView.current

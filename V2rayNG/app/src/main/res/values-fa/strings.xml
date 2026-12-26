@@ -607,4 +607,10 @@
     <string name="x_back">برگرد</string>
     <string name="x_applies_next_connect">از اتصال بعدی اعمال می‌شه</string>
 
+    <string name="x_history">تاریخچه</string>
+    <string name="x_tools">ابزارها</string>
+    <string name="x_tools_sub">مقایسه، پروفایل، عیب‌یابی، شخصی‌سازی</string>
+    <string name="x_diagnostics">عیب‌یابی</string>
+    <string name="x_diagnostics_sub">تست واقعی شبکه</string>
+
 </resources>

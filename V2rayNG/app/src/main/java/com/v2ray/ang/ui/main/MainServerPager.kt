@@ -65,6 +65,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.math.abs
 import com.v2ray.ang.util.CountryFlag
 import com.v2ray.ang.handler.MeasurementStore
+import com.v2ray.ang.handler.V7Store
 import com.v2ray.ang.handler.ServerIntel
 
 @Composable
@@ -112,16 +113,22 @@ fun GroupPagerPage(
     var protocolFilter by remember(groupId) { mutableStateOf<String?>(null) }
     var sortMode by remember(groupId) { mutableStateOf(0) } // 0 list, 1 delay, 2 name, 3 health
     var favoritesTick by remember { mutableStateOf(0) }
+    var labelFilter by remember(groupId) { mutableStateOf<String?>(null) }
+    val allLabels = remember(groupState.rows) { V7Store.allLabels() }
+    val labelOptions = remember(allLabels) { allLabels.values.distinct() }
     val favorites = remember(favoritesTick) { MeasurementStore.favorites() }
     val histories = remember(groupState.rows) { MeasurementStore.allHistory() }
     val protocols = remember(groupState.rows) {
         groupState.rows.map { it.profile.configType.name }.distinct()
     }
-    val visibleRows = remember(groupState.rows, favoritesOnly, protocolFilter, sortMode, favorites) {
+    val visibleRows = remember(groupState.rows, favoritesOnly, protocolFilter, sortMode, favorites, labelFilter, allLabels) {
         var rows = groupState.rows
         if (favoritesOnly) rows = rows.filter { it.guid in favorites }
         if (protocolFilter != null) {
             rows = rows.filter { it.profile.configType.name == protocolFilter }
+        }
+        if (labelFilter != null) {
+            rows = rows.filter { allLabels[it.guid] == labelFilter }
         }
         when (sortMode) {
             1 -> rows.sortedBy { if (it.testDelayMillis <= 0L) Long.MAX_VALUE else it.testDelayMillis }
@@ -132,7 +139,7 @@ fun GroupPagerPage(
             else -> rows
         }
     }
-    val filtering = favoritesOnly || protocolFilter != null || sortMode != 0
+    val filtering = favoritesOnly || protocolFilter != null || sortMode != 0 || labelFilter != null
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -152,6 +159,15 @@ fun GroupPagerPage(
                 val options = listOf<String?>(null) + protocols
                 val next = (options.indexOf(protocolFilter) + 1) % options.size
                 protocolFilter = options[next]
+            }
+            IntelChip(
+                label = labelFilter?.let { "🏷 $it" } ?: "🏷 برچسب",
+                selected = labelFilter != null,
+                modifier = Modifier.weight(1f)
+            ) {
+                val options = listOf<String?>(null) + labelOptions
+                val next = (options.indexOf(labelFilter) + 1) % options.size
+                labelFilter = options[next]
             }
             IntelChip(
                 label = stringResource(
@@ -413,7 +429,11 @@ private fun ServerListItem(
         )
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier.padding(
+                start = 16.dp, end = 8.dp,
+                top = if (V7Store.compactCards()) 6.dp else 12.dp,
+                bottom = if (V7Store.compactCards()) 6.dp else 12.dp,
+            ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (row.subscriptionBadge.isNotBlank()) {
@@ -479,6 +499,16 @@ private fun ServerListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val xLabel = remember(row.guid) { V7Store.label(row.guid) }
+                if (!xLabel.isNullOrBlank()) {
+                    Text(
+                        "🏷 " + xLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 val history = remember(row.guid, row.testDelayMillis) {
@@ -488,6 +518,19 @@ private fun ServerListItem(
                 var isFavorite by remember(row.guid) {
                     mutableStateOf(row.guid in MeasurementStore.favorites())
                 }
+                var inCompare by remember(row.guid) {
+                    mutableStateOf(row.guid in V7Store.compareSelection())
+                }
+                Text(
+                    text = if (inCompare) "⚖✓" else "⚖",
+                    fontSize = 14.sp,
+                    color = if (inCompare) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        V7Store.toggleCompare(row.guid)
+                        inCompare = row.guid in V7Store.compareSelection()
+                    }
+                )
                 Text(
                     text = if (isFavorite) "★" else "☆",
                     fontSize = 17.sp,

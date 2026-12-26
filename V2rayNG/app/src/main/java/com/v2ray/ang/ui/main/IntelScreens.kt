@@ -47,6 +47,8 @@ import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.handler.MeasurementStore
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.ServerIntel
+import com.v2ray.ang.handler.V7Logic
+import com.v2ray.ang.handler.V7Store
 import com.v2ray.ang.handler.SubscriptionUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -213,8 +215,8 @@ fun NetworkLabScreen(uiState: MainUiState, onBack: () -> Unit) {
     ) {
         IntelHeader(R.string.x_lab, onBack)
         IntelCard("سرعت لحظه‌ای (از شمارنده واقعی هسته)") {
-            IntelRow("دانلود", downRate.toSpeedString())
-            IntelRow("آپلود", upRate.toSpeedString())
+            IntelRow("دانلود", V7Logic.formatSpeed(downRate, V7Store.speedUnit()))
+            IntelRow("آپلود", V7Logic.formatSpeed(upRate, V7Store.speedUnit()))
             IntelRow("مجموع این اتصال — دانلود", totalDown.toTrafficString())
             IntelRow("مجموع این اتصال — آپلود", totalUp.toTrafficString())
             IntelRow("وضعیت", if (uiState.isRunning) "متصل" else "قطع")
@@ -260,7 +262,7 @@ fun NetworkLabScreen(uiState: MainUiState, onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                daily.takeLast(7).reversed().forEach { day ->
+                daily.takeLast(V7Store.graphRangeDays()).reversed().forEach { day ->
                     IntelRow(
                         day.date,
                         "↓ ${day.downloadBytes.toTrafficString()}  ↑ ${day.uploadBytes.toTrafficString()}",
