@@ -1,0 +1,70 @@
+name: build v2rayNG X windows
+
+on:
+  push:
+    branches:
+      - x-ui
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+
+      - name: Publish app (self-contained win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish ./v2rayN/v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o out/v2rayNG-X
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish ./v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o out/v2rayNG-X
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem out/v2rayNG-X -Recurse -Filter *.pdb | Remove-Item -Force
+          Get-ChildItem out/v2rayNG-X | Select-Object Name, Length
+
+      - name: Bundle cores and geo files
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip" -OutFile core.zip
+          Expand-Archive core.zip -DestinationPath core-extracted -Force
+          Get-ChildItem core-extracted -Recurse | Select-Object -First 40 FullName
+          New-Item -ItemType Directory -Force out/v2rayNG-X/bin | Out-Null
+          if (Test-Path core-extracted/bin) {
+            Copy-Item core-extracted/bin/* out/v2rayNG-X/bin -Recurse -Force
+          } else {
+            Copy-Item core-extracted/* out/v2rayNG-X/bin -Recurse -Force
+          }
+          Copy-Item README-FA.txt out/v2rayNG-X/README-FA.txt -Force
+          Get-ChildItem out/v2rayNG-X/bin -Recurse -File | Select-Object FullName, Length
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out/v2rayNG-X -DestinationPath v2rayNG-X-windows-x64-v2.zip -CompressionLevel Optimal
+          Get-Item v2rayNG-X-windows-x64-v2.zip | Select-Object Name, Length
+          Get-FileHash v2rayNG-X-windows-x64-v2.zip -Algorithm SHA256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2rayNG-X-windows-x64-v2
+          path: v2rayNG-X-windows-x64-v2.zip
+          if-no-files-found: error
+
+      - name: Publish release asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "x-v2-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag v2rayNG-X-windows-x64-v2.zip --title "v2rayNG X windows v2 ($tag)" --notes "v2rayNG X Windows UI redesign build $tag" --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag v2rayNG-X-windows-x64-v2.zip --clobber }

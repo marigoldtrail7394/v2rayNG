@@ -95,6 +95,12 @@ public static class ConfigHandler
             EnableLegacyProtect = true,
         };
         config.GuiItem ??= new();
+        // v2rayNG X: home stats need statistics + real-time speed (first-run default)
+        if (!config.GuiItem.EnableStatistics && !config.GuiItem.DisplayRealTimeSpeed)
+        {
+            config.GuiItem.EnableStatistics = true;
+            config.GuiItem.DisplayRealTimeSpeed = true;
+        }
         if (!Global.RootCertProviders.Contains(config.GuiItem.RootCertProvider))
         {
             config.GuiItem.RootCertProvider = Global.RootCertProviders.First();
@@ -102,6 +108,9 @@ public static class ConfigHandler
         config.MsgUIItem ??= new();
 
         config.UiItem ??= new();
+        // v2rayNG X defaults: dark theme, emerald accent
+        config.UiItem.CurrentTheme ??= nameof(ETheme.Dark);
+        config.UiItem.ColorPrimaryName ??= "green";
         config.UiItem.MainColumnItem ??= [];
         config.UiItem.WindowSizeItem ??= [];
 
@@ -2525,8 +2534,12 @@ public static class ConfigHandler
         var item = await SQLiteHelper.Instance.TableAsync<RoutingItem>().FirstOrDefaultAsync(it => it.IsActive == true);
         if (item is null)
         {
-            var item2 = await SQLiteHelper.Instance.TableAsync<RoutingItem>().FirstOrDefaultAsync();
-            await SetDefaultRouting(config, item2);
+            var item2 = await SQLiteHelper.Instance.TableAsync<RoutingItem>().FirstOrDefaultAsync(it => it.Remarks.Contains("Iran Data Saver"))
+                        ?? await SQLiteHelper.Instance.TableAsync<RoutingItem>().FirstOrDefaultAsync();
+            if (item2 != null)
+            {
+                await SetDefaultRouting(config, item2);
+            }
             return item2;
         }
 
@@ -2654,12 +2667,27 @@ public static class ConfigHandler
         }
 
         var maxSort = items.Count;
+        // v2rayNG X: Iran data-saver (Iran direct, ads blocked, rest proxy)
+        var itemSaver = new RoutingItem()
+        {
+            Remarks = "صرفه‌جویی ایران (Iran Data Saver)",
+            Url = string.Empty,
+            Sort = maxSort + 1,
+        };
+        await AddBatchRoutingRules(itemSaver, """
+        [
+          {"remarks":"Block ads","outboundTag":"block","domain":["geosite:category-ads-all"]},
+          {"remarks":"Iran domains direct","outboundTag":"direct","domain":["geosite:category-ir"]},
+          {"remarks":"Iran IPs direct","outboundTag":"direct","ip":["geoip:ir"]},
+          {"remarks":"Private direct","outboundTag":"direct","ip":["geoip:private"],"domain":["geosite:private"]}
+        ]
+        """);
         //Bypass the mainland
         var item2 = new RoutingItem()
         {
             Remarks = $"{ver}绕过大陆(Whitelist)",
             Url = string.Empty,
-            Sort = maxSort + 1,
+            Sort = maxSort + 2,
         };
         await AddBatchRoutingRules(item2, EmbedUtils.GetEmbedText(Global.CustomRoutingFileName + "white"));
 
@@ -2668,7 +2696,7 @@ public static class ConfigHandler
         {
             Remarks = $"{ver}黑名单(Blacklist)",
             Url = string.Empty,
-            Sort = maxSort + 2,
+            Sort = maxSort + 3,
         };
         await AddBatchRoutingRules(item3, EmbedUtils.GetEmbedText(Global.CustomRoutingFileName + "black"));
 
@@ -2677,13 +2705,13 @@ public static class ConfigHandler
         {
             Remarks = $"{ver}全局(Global)",
             Url = string.Empty,
-            Sort = maxSort + 3,
+            Sort = maxSort + 4,
         };
         await AddBatchRoutingRules(item1, EmbedUtils.GetEmbedText(Global.CustomRoutingFileName + "global"));
 
         if (!blImportAdvancedRules)
         {
-            await SetDefaultRouting(config, item2);
+            await SetDefaultRouting(config, itemSaver);
         }
         return 0;
     }

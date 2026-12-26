@@ -20,6 +20,7 @@
             <system:Double x:Key="StdFontSize-1">11</system:Double>
 
             <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+            <FontFamily x:Key="XFont">pack://application:,,,/Resources/Fonts/#Vazirmatn</FontFamily>
             <Thickness
                 x:Key="Margin4"
                 Bottom="4"
@@ -125,7 +126,7 @@
                 BasedOn="{StaticResource MaterialDesignContextMenu}"
                 TargetType="{x:Type ContextMenu}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
-                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="FontFamily" Value="{StaticResource XFont}" />
             </Style>
 
             <Style
@@ -133,7 +134,7 @@
                 BasedOn="{StaticResource MaterialDesignMenu}"
                 TargetType="{x:Type Menu}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
-                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="FontFamily" Value="{StaticResource XFont}" />
             </Style>
 
             <Style
@@ -212,8 +213,8 @@
                 <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
                 <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
-                <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
-                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="TextElement.FontFamily" Value="{StaticResource XFont}" />
+                <Setter Property="FontFamily" Value="{StaticResource XFont}" />
                 <Setter Property="ResizeMode" Value="CanResize" />
             </Style>
             <Style
@@ -225,8 +226,8 @@
                 <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
                 <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
-                <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
-                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="TextElement.FontFamily" Value="{StaticResource XFont}" />
+                <Setter Property="FontFamily" Value="{StaticResource XFont}" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

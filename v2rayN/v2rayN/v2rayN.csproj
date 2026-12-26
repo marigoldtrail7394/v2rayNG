@@ -33,6 +33,8 @@
 		<Resource Include="Resources\NotifyIcon3.ico" />
 		<Resource Include="Resources\NotifyIcon4.ico" />
 		<Resource Include="Resources\v2rayN.ico" />
+		<Resource Include="Resources\Fonts\Vazirmatn-Regular.ttf" />
+		<Resource Include="Resources\Fonts\Vazirmatn-Bold.ttf" />
 	</ItemGroup>
 
 	<ItemGroup>

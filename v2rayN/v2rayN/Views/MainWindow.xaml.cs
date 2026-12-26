@@ -143,7 +143,8 @@ public partial class MainWindow
              .DisposeWith(disposables);
         });
 
-        Title = $"{Utils.GetVersion()} - {(Utils.IsAdministrator() ? ResUI.RunAsAdmin : ResUI.NotRunAsAdmin)}";
+        Title = $"v2rayNG X - {Utils.GetVersion()} - {(Utils.IsAdministrator() ? ResUI.RunAsAdmin : ResUI.NotRunAsAdmin)}";
+        InitXShell();
         if (_config.UiItem.AutoHideStartup)
         {
             WindowState = WindowState.Minimized;
@@ -328,103 +329,39 @@ public partial class MainWindow
 
     private void RestoreUI()
     {
-        if (_config.UiItem.MainGirdHeight1 > 0 && _config.UiItem.MainGirdHeight2 > 0)
+        // v2rayNG X shell is portrait; a saved size from the old wide layout
+        // (>=800 wide) is reset to the new default. Smaller user sizes are kept.
+        if (Width >= 800)
         {
-            if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
-            {
-                gridMain.ColumnDefinitions[0].Width = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain.ColumnDefinitions[2].Width = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
-            else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-            {
-                gridMain1.RowDefinitions[0].Height = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain1.RowDefinitions[2].Height = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
+            Width = 460;
+            Height = 760;
         }
     }
 
     private void StorageUI()
     {
         ConfigHandler.SaveWindowSizeItem(_config, GetType().Name, Width, Height);
-
-        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
-        {
-            ConfigHandler.SaveMainGirdHeight(_config, gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth);
-        }
-        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-        {
-            ConfigHandler.SaveMainGirdHeight(_config, gridMain1.RowDefinitions[0].ActualHeight, gridMain1.RowDefinitions[2].ActualHeight);
-        }
     }
 
     private void UpdateLayout(EGirdOrientation orientation)
     {
+        // v2rayNG X: one portrait shell regardless of the old grid orientation.
+        // The classic Profiles/Msg/Clash views are hosted inside it unchanged.
         var currentLayoutDisposables = new MultipleDisposable();
         _layoutBindingsDisposable.Create(currentLayoutDisposables);
 
-        gridMain.Visibility = orientation == EGirdOrientation.Horizontal ? Visibility.Visible : Visibility.Collapsed;
-        gridMain1.Visibility = orientation == EGirdOrientation.Vertical ? Visibility.Visible : Visibility.Collapsed;
-        gridMain2.Visibility = orientation == EGirdOrientation.Tab ? Visibility.Visible : Visibility.Collapsed;
-
-        switch (orientation)
-        {
-            case EGirdOrientation.Horizontal:
-                this.WhenAnyValue(v => v.ViewModel.ProfilesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabProfiles, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.MsgViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabMsgView, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashProxiesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashProxies, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashConnections, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabMsgView.Visibility).DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashProxies.Visibility).DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashConnections.Visibility).DisposeWith(currentLayoutDisposables);
-                this.Bind(ViewModel, vm => vm.TabMainSelectedIndex, v => v.tabMain.SelectedIndex).DisposeWith(currentLayoutDisposables);
-                break;
-
-            case EGirdOrientation.Vertical:
-                this.WhenAnyValue(v => v.ViewModel.ProfilesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabProfiles1, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.MsgViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabMsgView1, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashProxiesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashProxies1, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashConnections1, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabMsgView1.Visibility).DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashProxies1.Visibility).DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashConnections1.Visibility).DisposeWith(currentLayoutDisposables);
-                this.Bind(ViewModel, vm => vm.TabMainSelectedIndex, v => v.tabMain1.SelectedIndex).DisposeWith(currentLayoutDisposables);
-                break;
-
-            case EGirdOrientation.Tab:
-            default:
-                this.WhenAnyValue(v => v.ViewModel.ProfilesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabProfiles2, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.MsgViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabMsgView2, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashProxiesViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashProxies2, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
-                    .Subscribe(vm => ViewHost.Show(tabClashConnections2, vm))
-                    .DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashProxies2.Visibility).DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashConnections2.Visibility).DisposeWith(currentLayoutDisposables);
-                this.Bind(ViewModel, vm => vm.TabMainSelectedIndex, v => v.tabMain2.SelectedIndex).DisposeWith(currentLayoutDisposables);
-                break;
-        }
+        this.WhenAnyValue(v => v.ViewModel.ProfilesViewModel)
+            .Subscribe(vm => ViewHost.Show(tabProfiles, vm))
+            .DisposeWith(currentLayoutDisposables);
+        this.WhenAnyValue(v => v.ViewModel.MsgViewModel)
+            .Subscribe(vm => ViewHost.Show(tabMsgView, vm))
+            .DisposeWith(currentLayoutDisposables);
+        this.WhenAnyValue(v => v.ViewModel.ClashProxiesViewModel)
+            .Subscribe(vm => ViewHost.Show(tabClashProxies, vm))
+            .DisposeWith(currentLayoutDisposables);
+        this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
+            .Subscribe(vm => ViewHost.Show(tabClashConnections, vm))
+            .DisposeWith(currentLayoutDisposables);
 
         RestoreUI();
     }

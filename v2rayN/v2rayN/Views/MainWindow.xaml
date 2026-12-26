@@ -3,30 +3,95 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:conv="clr-namespace:v2rayN.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:reactiveui="http://reactiveui.net"
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
-    xmlns:view="clr-namespace:v2rayN.Views"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
-    Title="v2rayN"
-    Width="1200"
-    Height="800"
-    MinWidth="800"
+    Title="v2rayNG X"
+    Width="460"
+    Height="760"
+    MinWidth="400"
+    MinHeight="600"
     x:TypeArguments="vms:MainWindowViewModel"
+    FontFamily="{StaticResource XFont}"
     Icon="/Resources/v2rayN.ico"
     ResizeMode="CanResizeWithGrip"
     ShowInTaskbar="True"
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1">
+            <GradientStop Offset="0" Color="#030806" />
+            <GradientStop Offset="0.55" Color="#07130E" />
+            <GradientStop Offset="1" Color="#0B2016" />
+        </LinearGradientBrush>
+    </Window.Background>
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Popupbox.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+            <conv:CountryBadgeConverter x:Key="CountryBadge" />
+            <conv:PingTextConverter x:Key="PingText" />
+            <SolidColorBrush x:Key="XText" Color="#EDF5F0" />
+            <SolidColorBrush x:Key="XSub" Color="#A9BDB2" />
+            <SolidColorBrush x:Key="XAccent" Color="#2ECC8F" />
+            <SolidColorBrush x:Key="XSurface" Color="#0E1F18" />
+            <SolidColorBrush x:Key="XBorder" Color="#1E352A" />
+            <Style x:Key="XCard" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource XSurface}" />
+                <Setter Property="BorderBrush" Value="{StaticResource XBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+            </Style>
+            <Style x:Key="XPillBtn" TargetType="Button">
+                <Setter Property="Background" Value="#123527" />
+                <Setter Property="Foreground" Value="{StaticResource XText}" />
+                <Setter Property="BorderBrush" Value="{StaticResource XBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="Margin" Value="0,0,8,8" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#1A4632" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.75" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="XAccentBtn" BasedOn="{StaticResource XPillBtn}" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource XAccent}" />
+                <Setter Property="Foreground" Value="#04241A" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+            <Style x:Key="XNavBtn" BasedOn="{StaticResource XPillBtn}" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Margin" Value="2" />
+                <Setter Property="Padding" Value="26,8" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -37,14 +102,27 @@
         SnackbarMessageQueue="{Binding ElementName=MainSnackbar, Path=MessageQueue}"
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <Grid>
-            <DockPanel>
-                <ToolBarTray DockPanel.Dock="Top">
-                    <ToolBar
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        ClipToBounds="True"
-                        KeyboardNavigation.TabNavigation="Continue"
-                        Style="{StaticResource MaterialDesignToolBar}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Top bar: title + full classic menus (nothing removed) -->
+            <Border Grid.Row="0" Padding="14,8,10,2">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="Bold" Foreground="{StaticResource XText}" Text="v2rayNG X" />
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                            <Button x:Name="btnNewUpdate" Margin="0,0,6,0" Content="{x:Static resx:ResUI.menuNewUpdate}" Style="{StaticResource XAccentBtn}" Visibility="Hidden" />
+                            <materialDesign:PopupBox Padding="-2" StaysOpen="True" Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                                <ContentControl x:Name="pbTheme" />
+                            </materialDesign:PopupBox>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel Margin="0,2,0,0">
+
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
                                 <MenuItem.Header>
@@ -139,7 +217,7 @@
                                     Header="{x:Static resx:ResUI.menuAddNaiveServer}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
                                 <MenuItem.Header>
@@ -174,7 +252,7 @@
                                     Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                                 <MenuItem.Header>
@@ -244,7 +322,7 @@
                                     Header="{x:Static resx:ResUI.menuOpenTheFileLocation}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuHelp"
@@ -263,7 +341,7 @@
                                 <Separator Margin="-40,5" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuReload"
@@ -280,7 +358,7 @@
                                 </MenuItem.Header>
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuPromotion"
@@ -297,7 +375,7 @@
                                 </MenuItem.Header>
                             </MenuItem>
                         </Menu>
-                        <Separator />
+                        
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuClose"
@@ -329,133 +407,260 @@
                             Content="{x:Static resx:ResUI.menuNewUpdate}"
                             Style="{StaticResource DefButton}"
                             Visibility="Hidden" />
-                    </ToolBar>
-                </ToolBarTray>
+                    
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
 
-                <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
+            <!-- Content -->
+            <Grid Grid.Row="1">
+                <!-- ===== HOME ===== -->
+                <ScrollViewer x:Name="panelHome" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,10,20,16" FlowDirection="RightToLeft">
+                        <TextBlock x:Name="txtStatusTitle" FontSize="30" FontWeight="Bold" Foreground="{StaticResource XText}" Text="قطع است" TextWrapping="Wrap" />
+                        <TextBlock x:Name="txtStatusSub" Margin="0,4,0,0" FontSize="14" Foreground="{StaticResource XAccent}" Text="" TextWrapping="Wrap" />
+                        <TextBlock x:Name="txtCurrentServer" Margin="0,2,0,0" FlowDirection="LeftToRight" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
 
-                <Grid>
-                    <Grid x:Name="gridMain" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
-                        <ContentControl x:Name="tabProfiles" Grid.Column="0" />
-                        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
-                        <TabControl
-                            x:Name="tabMain"
-                            Grid.Column="2"
-                            HorizontalContentAlignment="Left">
-                            <TabItem x:Name="tabMsgView" Header="{x:Static resx:ResUI.MsgInformationTitle}" />
-                            <TabItem x:Name="tabClashProxies" Header="{x:Static resx:ResUI.TbProxies}" />
-                            <TabItem x:Name="tabClashConnections" Header="{x:Static resx:ResUI.TbConnections}" />
-                        </TabControl>
-                    </Grid>
-                    <Grid x:Name="gridMain1" Visibility="Collapsed">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="1*" />
-                            <RowDefinition Height="10" />
-                            <RowDefinition Height="1*" />
-                        </Grid.RowDefinitions>
-                        <ContentControl x:Name="tabProfiles1" Grid.Row="0" />
-                        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
-                        <TabControl
-                            x:Name="tabMain1"
-                            Grid.Row="2"
-                            materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
-                            Style="{StaticResource MaterialDesignNavigationRailTabControl}"
-                            TabStripPlacement="Left">
-                            <TabItem x:Name="tabMsgView1">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="MessageTextOutline" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.MsgInformationTitle}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                            <TabItem x:Name="tabClashProxies1">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="ArrowDecisionOutline" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.TbProxies}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                            <TabItem x:Name="tabClashConnections1">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="LanConnect" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.TbConnections}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                        </TabControl>
-                    </Grid>
-                    <Grid x:Name="gridMain2" Visibility="Collapsed">
-                        <TabControl
-                            x:Name="tabMain2"
-                            materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
-                            Style="{StaticResource MaterialDesignNavigationRailTabControl}"
-                            TabStripPlacement="Left">
-                            <TabItem x:Name="tabProfiles2">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="Server" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.menuServers}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                            <TabItem x:Name="tabMsgView2">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="MessageTextOutline" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.MsgInformationTitle}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                            <TabItem x:Name="tabClashProxies2">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="ArrowDecisionOutline" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.TbProxies}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                            <TabItem x:Name="tabClashConnections2">
-                                <TabItem.Header>
-                                    <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="LanConnect" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Style="{StaticResource ToolbarTextBlock}"
-                                            Text="{x:Static resx:ResUI.TbConnections}" />
-                                    </StackPanel>
-                                </TabItem.Header>
-                            </TabItem>
-                        </TabControl>
-                    </Grid>
-                    <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
+                        <Grid Width="216" Height="216" Margin="0,22,0,6" HorizontalAlignment="Center" FlowDirection="LeftToRight">
+                            <Ellipse x:Name="discGlow" Fill="#0E2A1E" Opacity="0.55">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect x:Name="discShadow" BlurRadius="42" Opacity="0.0" ShadowDepth="0" Color="#2ECC8F" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse x:Name="discEllipse" Margin="7" Stroke="#3A5A4A" StrokeThickness="2">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush Center="0.38,0.32" GradientOrigin="0.38,0.32" RadiusX="0.85" RadiusY="0.85">
+                                        <GradientStop Offset="0" Color="#1C4432" />
+                                        <GradientStop Offset="0.6" Color="#0E241A" />
+                                        <GradientStop Offset="1" Color="#08160F" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock x:Name="txtDiscV" HorizontalAlignment="Center" FontSize="86" FontWeight="Bold" Foreground="#5E7A6B" Text="V" />
+                                <TextBlock x:Name="txtConnectHint" Margin="0,-8,0,0" HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="13" Foreground="{StaticResource XSub}" Text="برای وصل شدن بزن" />
+                            </StackPanel>
+                            <Button x:Name="btnConnect" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="وصل / قطع">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Ellipse x:Name="hit" Fill="Transparent" />
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="hit" Property="Fill" Value="#142ECC8F" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+
+                        <Button x:Name="btnBestServer" HorizontalAlignment="Center" Content="بهترین سرور" Style="{StaticResource XAccentBtn}" />
+                        <TextBlock x:Name="txtBestState" Margin="0,0,0,10" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
+
+                        <Border Style="{StaticResource XCard}">
+                            <Grid FlowDirection="LeftToRight">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="دانلود امروز" />
+                                    <TextBlock x:Name="txtStatsDown" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
+                                    <TextBlock x:Name="txtSpeedDown" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource XAccent}" Text="" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="آپلود امروز" />
+                                    <TextBlock x:Name="txtStatsUp" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
+                                    <TextBlock x:Name="txtSpeedUp" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource XAccent}" Text="" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="مدت اتصال" />
+                                    <TextBlock x:Name="txtDuration" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource XCard}">
+                            <Grid>
+                                <StackPanel Margin="0,0,64,0">
+                                    <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="صرفه‌جویی ایران" />
+                                    <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="ترافیک ایران مستقیم می‌رود و از حجم کم نمی‌شود؛ تبلیغات مسدود است." TextWrapping="Wrap" />
+                                    <TextBlock x:Name="txtDataSaverState" Margin="0,3,0,0" FontSize="12" Foreground="{StaticResource XAccent}" Text="" />
+                                </StackPanel>
+                                <ToggleButton x:Name="togDataSaver" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== SERVERS ===== -->
+                <Grid x:Name="panelServers" Margin="14,6,14,10" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" FlowDirection="RightToLeft">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="cmbGroups" Grid.Column="0" Margin="0,0,8,8" DisplayMemberPath="Remarks" FontSize="13" Foreground="{StaticResource XText}" />
+                            <Button x:Name="btnRefreshSub" Grid.Column="1" Content="به‌روزرسانی اشتراک" Style="{StaticResource XPillBtn}" />
+                        </Grid>
+                        <TextBox x:Name="txtSearch" Margin="0,0,0,8" Padding="10,7" Background="{StaticResource XSurface}" BorderBrush="{StaticResource XBorder}" CaretBrush="{StaticResource XAccent}" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource XText}" ToolTip="Search server (Enter)" />
+                        <WrapPanel>
+                            <Button x:Name="btnPingAll" Content="تست پینگ همه" Style="{StaticResource XAccentBtn}" />
+                            <Button x:Name="btnSortPing" Content="مرتب‌سازی با پینگ" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddClipboard" Content="افزودن از کلیپ‌بورد" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnSubSetting2" Content="اشتراک‌ها" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnEditServer" Content="ویرایش" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnRemoveServer" Content="حذف" Style="{StaticResource XPillBtn}" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{StaticResource XSub}" Text="روی سرور بزن تا فعال شود." />
+                    </StackPanel>
+                    <ListBox x:Name="lstServers" Grid.Row="2" Background="Transparent" BorderThickness="0" FlowDirection="LeftToRight" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,8" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="card" Padding="12,10" Background="{StaticResource XSurface}" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="16" Cursor="Hand">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#123527" CornerRadius="22">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Remarks, Converter={StaticResource CountryBadge}}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="{Binding Remarks}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}">
+                                                <Run Text="{Binding ConfigType}" /><Run Text="  ·  " /><Run Text="{Binding Network}" /><Run Text="  ·  " /><Run Text="{Binding Address}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Delay, Converter={StaticResource PingText}}" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource XAccent}" />
+                                        <Setter TargetName="card" Property="BorderThickness" Value="2" />
+                                        <Setter TargetName="card" Property="Background" Value="#123527" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="3" FlowDirection="RightToLeft">
+                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Right" Content="نمای پیشرفته (همه گزینه‌ها)" FontSize="12" Foreground="{StaticResource XSub}" />
+                        <Border x:Name="borderAdvanced" Height="300" Margin="0,6,0,0" FlowDirection="LeftToRight" Visibility="Collapsed">
+                            <ContentControl x:Name="tabProfiles" />
+                        </Border>
+                    </StackPanel>
                 </Grid>
-            </DockPanel>
+
+                <!-- ===== SETTINGS ===== -->
+                <ScrollViewer x:Name="panelSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel Margin="18,8,18,16" FlowDirection="RightToLeft">
+                        <TextBlock Margin="0,0,0,10" FontSize="22" FontWeight="Bold" Foreground="{StaticResource XText}" Text="تنظیمات" />
+                        <Border Style="{StaticResource XCard}">
+                            <StackPanel>
+                                <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="System Proxy" />
+                                <TextBlock Margin="0,2,0,8" FontSize="12" Foreground="{StaticResource XSub}" Text="پروکسی سیستمی ویندوز؛ برای مرورگر و بیشتر برنامه‌ها کافی است." TextWrapping="Wrap" />
+                                <WrapPanel>
+                                    <Button x:Name="btnProxySet" Content="روشن" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxyClear" Content="خاموش" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxyPac" Content="PAC" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxyNothing" Content="بدون تغییر" Style="{StaticResource XPillBtn}" />
+                                </WrapPanel>
+                                <Grid Margin="0,4,0,0">
+                                    <StackPanel Margin="0,0,64,0">
+                                        <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="TUN" />
+                                        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="همه ترافیک سیستم از سرور رد می‌شود؛ نیاز به اجرای برنامه با Administrator دارد." TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleButton x:Name="togTunSettings" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource XCard}">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="مسیریابی (Routing)" />
+                                <ComboBox x:Name="cmbRoutingSettings" DisplayMemberPath="Remarks" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource XText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource XCard}">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="دسترسی سریع" />
+                                <WrapPanel>
+                                    <Button x:Name="btnOptSetting" Content="تنظیمات اصلی" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnRoutingSetting" Content="قوانین مسیریابی" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnDnsSetting" Content="DNS" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnSubSetting3" Content="اشتراک‌ها" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnHotkey" Content="کلید میانبر" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnTemplate" Content="قالب کانفیگ" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnCheckUpdate2" Content="بررسی به‌روزرسانی" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnBackup2" Content="پشتیبان‌گیری" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnRebootAdmin" Content="اجرا با Administrator" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnOpenFolder" Content="پوشه برنامه" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnClearStats" Content="پاک کردن آمار" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnReload2" Content="بارگذاری مجدد هسته" Style="{StaticResource XPillBtn}" />
+                                </WrapPanel>
+                                <TextBlock Margin="0,4,0,8" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XText}" Text="پیش‌فرض منطقه‌ای" />
+                                <WrapPanel>
+                                    <Button x:Name="btnPresetIran" Content="ایران" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnPresetDefault" Content="پیش‌فرض" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnPresetRussia" Content="روسیه" Style="{StaticResource XPillBtn}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource XCard}">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="لاگ و اتصال‌ها" />
+                                <TabControl x:Name="tabMainSettings" Height="260" FlowDirection="LeftToRight">
+                                    <TabItem x:Name="tabMsgView" Header="Log" />
+                                    <TabItem x:Name="tabClashProxies" Header="Proxies" />
+                                    <TabItem x:Name="tabClashConnections" Header="Connections" />
+                                </TabControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
+            </Grid>
+
+            <ContentControl x:Name="contentStatusBarView" Grid.Row="2" />
+
+            <!-- Bottom pill navigation -->
+            <Border Grid.Row="3" Margin="54,4,54,14" Padding="6,4" Background="#0E1F18" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="26" FlowDirection="RightToLeft">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="btnNavHome" Grid.Column="0" Content="خانه" Style="{StaticResource XNavBtn}" />
+                    <Button x:Name="btnNavServers" Grid.Column="1" Content="سرورها" Style="{StaticResource XNavBtn}" />
+                    <Button x:Name="btnNavSettings" Grid.Column="2" Content="تنظیمات" Style="{StaticResource XNavBtn}" />
+                </Grid>
+            </Border>
         </Grid>
     </materialDesign:DialogHost>
 </base:WindowBase>
