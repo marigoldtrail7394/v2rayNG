@@ -420,6 +420,7 @@ RefreshTrafficLine();
         btnProxyPac.Background = proxyType == ESysProxyType.Pac ? XNavActive : XNavIdle;
         btnProxyNothing.Background = proxyType == ESysProxyType.Unchanged ? XNavActive : XNavIdle;
 
+        txtHomeEmpty.Visibility = ViewModel.ProfilesViewModel.ProfileItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         var inbound = ViewModel.StatusBarViewModel.InboundDisplay;
         txtInboundInfo.Text = string.IsNullOrWhiteSpace(inbound) ? "" : $"Local proxy: {inbound}";
         SyncServersPanel();

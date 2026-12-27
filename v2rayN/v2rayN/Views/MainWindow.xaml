@@ -538,6 +538,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                        <TextBlock x:Name="txtHomeEmpty" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource XSub}" Text="No servers yet — add a subscription in Servers." />
                         <TextBlock x:Name="txtBestState" Grid.Row="1" Margin="0,2,0,8" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
                         <Grid Grid.Row="2">
                             <Grid.ColumnDefinitions>
@@ -646,7 +647,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel Grid.Row="2">
-                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Left" Content="Advanced view (all options)" FontSize="12" Foreground="{StaticResource XSub}" />
+                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="12,5" Background="#123527" BorderBrush="{StaticResource XBorder}" Content="Advanced view (all options)" FontSize="12" Foreground="{StaticResource XText}" />
                         <Border x:Name="borderAdvanced" Height="240" Margin="0,6,0,0" Visibility="Collapsed">
                             <ContentControl x:Name="tabProfiles" />
                         </Border>

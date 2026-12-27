@@ -143,7 +143,7 @@ public partial class MainWindow
              .DisposeWith(disposables);
         });
 
-        Title = $"v2rayNG X - {Utils.GetVersion()}" + (Utils.IsAdministrator() ? " (Administrator)" : "");
+        Title = "v2rayNG X" + (Utils.IsAdministrator() ? " (Administrator)" : "");
         InitXShell();
         if (_config.UiItem.AutoHideStartup)
         {
