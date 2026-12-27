@@ -16,7 +16,8 @@ cfgs = [
 ]
 for c in cfgs:
     url = "v2rayng://install-config?url=" + urllib.parse.quote(c, safe="")
-    subprocess.run(["adb","shell","am","start","-a","android.intent.action.VIEW","-d",url])
+    # adb shell re-parses the command; escape & so the query survives.
+    subprocess.run(["adb","shell","am","start","-a","android.intent.action.VIEW","-d","'" + url + "'"])
     time.sleep(4)
 PY
 sleep 5
@@ -42,5 +43,7 @@ PY
 sleep 5
 adb shell screencap -p /sdcard/servers.png
 adb pull /sdcard/servers.png screenshot-v11-servers.png
+adb logcat -d > logcat-v11.txt || true
+grep -iE "v2ray|import|exception|error" logcat-v11.txt | tail -n 200 > logcat-tail.txt || true
 ls -la screenshot-v11-*.png
 file screenshot-v11-*.png
