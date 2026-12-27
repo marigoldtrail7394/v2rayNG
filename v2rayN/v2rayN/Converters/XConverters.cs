@@ -3,36 +3,36 @@ using System.Text.RegularExpressions;
 namespace v2rayN.Converters;
 
 /// <summary>
-/// v2rayNG X: derive a country code + Persian country name from a server remark.
+/// v2rayNG X: derive a country code + English country name from a server remark.
 /// Windows does not render flag emoji, so the UI shows the ISO code badge instead.
 /// </summary>
 public static class CountryInfo
 {
     private static readonly Dictionary<string, string> Names = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["DE"] = "آلمان", ["NL"] = "هلند", ["FI"] = "فنلاند", ["TR"] = "ترکیه",
-        ["AE"] = "امارات", ["US"] = "آمریکا", ["GB"] = "انگلستان", ["UK"] = "انگلستان",
-        ["FR"] = "فرانسه", ["SE"] = "سوئد", ["PL"] = "لهستان", ["AT"] = "اتریش",
-        ["CH"] = "سوئیس", ["SG"] = "سنگاپور", ["JP"] = "ژاپن", ["HK"] = "هنگ‌کنگ",
-        ["IR"] = "ایران", ["CA"] = "کانادا", ["AU"] = "استرالیا", ["IT"] = "ایتالیا",
-        ["ES"] = "اسپانیا", ["NO"] = "نروژ", ["DK"] = "دانمارک", ["BE"] = "بلژیک",
-        ["CZ"] = "چک", ["RO"] = "رومانی", ["BG"] = "بلغارستان", ["HU"] = "مجارستان",
-        ["IE"] = "ایرلند", ["PT"] = "پرتغال", ["GR"] = "یونان", ["UA"] = "اوکراین",
-        ["RU"] = "روسیه", ["KZ"] = "قزاقستان", ["AM"] = "ارمنستان", ["GE"] = "گرجستان",
-        ["AZ"] = "آذربایجان", ["IQ"] = "عراق", ["QA"] = "قطر", ["KW"] = "کویت",
-        ["OM"] = "عمان", ["BH"] = "بحرین", ["IN"] = "هند", ["KR"] = "کره جنوبی",
-        ["TW"] = "تایوان", ["MY"] = "مالزی", ["TH"] = "تایلند", ["VN"] = "ویتنام",
-        ["ID"] = "اندونزی", ["BR"] = "برزیل", ["MX"] = "مکزیک", ["AR"] = "آرژانتین",
-        ["ZA"] = "آفریقای جنوبی", ["IL"] = "اسرائیل", ["EG"] = "مصر", ["LT"] = "لیتوانی",
-        ["LV"] = "لتونی", ["EE"] = "استونی", ["SK"] = "اسلواکی", ["HR"] = "کرواسی",
-        ["RS"] = "صربستان", ["MD"] = "مولداوی", ["IS"] = "ایسلند", ["LU"] = "لوکزامبورگ",
-        ["MT"] = "مالت", ["CY"] = "قبرس", ["AL"] = "آلبانی", ["ME"] = "مونته‌نگرو",
-        ["MK"] = "مقدونیه", ["BA"] = "بوسنی", ["SI"] = "اسلوونی", ["NZ"] = "نیوزیلند",
-        ["CL"] = "شیلی", ["CO"] = "کلمبیا", ["PE"] = "پرو", ["NG"] = "نیجریه",
-        ["KE"] = "کنیا", ["PK"] = "پاکستان", ["BD"] = "بنگلادش", ["LK"] = "سری‌لانکا",
-        ["NP"] = "نپال", ["UZ"] = "ازبکستان", ["KG"] = "قرقیزستان", ["TJ"] = "تاجیکستان",
-        ["TM"] = "ترکمنستان", ["AF"] = "افغانستان", ["SA"] = "عربستان", ["JO"] = "اردن",
-        ["LB"] = "لبنان", ["SY"] = "سوریه",
+        ["DE"] = "Germany", ["NL"] = "Netherlands", ["FI"] = "Finland", ["TR"] = "Turkey",
+        ["AE"] = "UAE", ["US"] = "United States", ["GB"] = "United Kingdom", ["UK"] = "United Kingdom",
+        ["FR"] = "France", ["SE"] = "Sweden", ["PL"] = "Poland", ["AT"] = "Austria",
+        ["CH"] = "Switzerland", ["SG"] = "Singapore", ["JP"] = "Japan", ["HK"] = "Hong Kong",
+        ["IR"] = "Iran", ["CA"] = "Canada", ["AU"] = "Australia", ["IT"] = "Italy",
+        ["ES"] = "Spain", ["NO"] = "Norway", ["DK"] = "Denmark", ["BE"] = "Belgium",
+        ["CZ"] = "Czechia", ["RO"] = "Romania", ["BG"] = "Bulgaria", ["HU"] = "Hungary",
+        ["IE"] = "Ireland", ["PT"] = "Portugal", ["GR"] = "Greece", ["UA"] = "Ukraine",
+        ["RU"] = "Russia", ["KZ"] = "Kazakhstan", ["AM"] = "Armenia", ["GE"] = "Georgia",
+        ["AZ"] = "Azerbaijan", ["IQ"] = "Iraq", ["QA"] = "Qatar", ["KW"] = "Kuwait",
+        ["OM"] = "Oman", ["BH"] = "Bahrain", ["IN"] = "India", ["KR"] = "South Korea",
+        ["TW"] = "Taiwan", ["MY"] = "Malaysia", ["TH"] = "Thailand", ["VN"] = "Vietnam",
+        ["ID"] = "Indonesia", ["BR"] = "Brazil", ["MX"] = "Mexico", ["AR"] = "Argentina",
+        ["ZA"] = "South Africa", ["IL"] = "Israel", ["EG"] = "Egypt", ["LT"] = "Lithuania",
+        ["LV"] = "Latvia", ["EE"] = "Estonia", ["SK"] = "Slovakia", ["HR"] = "Croatia",
+        ["RS"] = "Serbia", ["MD"] = "Moldova", ["IS"] = "Iceland", ["LU"] = "Luxembourg",
+        ["MT"] = "Malta", ["CY"] = "Cyprus", ["AL"] = "Albania", ["ME"] = "Montenegro",
+        ["MK"] = "North Macedonia", ["BA"] = "Bosnia", ["SI"] = "Slovenia", ["NZ"] = "New Zealand",
+        ["CL"] = "Chile", ["CO"] = "Colombia", ["PE"] = "Peru", ["NG"] = "Nigeria",
+        ["KE"] = "Kenya", ["PK"] = "Pakistan", ["BD"] = "Bangladesh", ["LK"] = "Sri Lanka",
+        ["NP"] = "Nepal", ["UZ"] = "Uzbekistan", ["KG"] = "Kyrgyzstan", ["TJ"] = "Tajikistan",
+        ["TM"] = "Turkmenistan", ["AF"] = "Afghanistan", ["SA"] = "Saudi Arabia", ["JO"] = "Jordan",
+        ["LB"] = "Lebanon", ["SY"] = "Syria",
     };
 
     private static readonly Dictionary<string, string> Words = new(StringComparer.OrdinalIgnoreCase)
@@ -69,8 +69,8 @@ public static class CountryInfo
         ["albania"] = "AL", ["uzbekistan"] = "UZ", ["pakistan"] = "PK",
     };
 
-    /// <summary>Returns (ISO code, Persian name) or ("", "") when unknown.</summary>
-    public static (string Code, string PersianName) Parse(string? remarks)
+    /// <summary>Returns (ISO code, English name) or ("", "") when unknown.</summary>
+    public static (string Code, string EnglishName) Parse(string? remarks)
     {
         if (string.IsNullOrWhiteSpace(remarks))
         {

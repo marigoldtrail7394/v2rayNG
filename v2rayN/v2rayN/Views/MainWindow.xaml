@@ -10,23 +10,24 @@
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     Title="v2rayNG X"
-    Width="460"
-    Height="760"
-    MinWidth="400"
-    MinHeight="600"
+    Width="1000"
+    Height="640"
+    MinWidth="820"
+    MinHeight="520"
     x:TypeArguments="vms:MainWindowViewModel"
-    FontFamily="{StaticResource XFont}"
+    FlowDirection="LeftToRight"
+    FontFamily="Segoe UI, pack://application:,,,/Resources/Fonts/#Vazirmatn"
     Icon="/Resources/v2rayN.ico"
-    ResizeMode="CanResizeWithGrip"
+    ResizeMode="CanResize"
     ShowInTaskbar="True"
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <Window.Background>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1">
-            <GradientStop Offset="0" Color="#030806" />
-            <GradientStop Offset="0.55" Color="#07130E" />
-            <GradientStop Offset="1" Color="#0B2016" />
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Offset="0" Color="#0E3B2A" />
+            <GradientStop Offset="0.45" Color="#07130E" />
+            <GradientStop Offset="1" Color="#030806" />
         </LinearGradientBrush>
     </Window.Background>
     <Window.Resources>
@@ -89,7 +90,7 @@
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Margin" Value="2" />
-                <Setter Property="Padding" Value="26,8" />
+                <Setter Property="Padding" Value="22,8" />
                 <Setter Property="FontSize" Value="14" />
             </Style>
         </ResourceDictionary>
@@ -105,23 +106,31 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Top bar: title + full classic menus (nothing removed) -->
-            <Border Grid.Row="0" Padding="14,8,10,2">
-                <StackPanel>
-                    <Grid>
-                        <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="Bold" Foreground="{StaticResource XText}" Text="v2rayNG X" />
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                            <Button x:Name="btnNewUpdate" Margin="0,0,6,0" Content="{x:Static resx:ResUI.menuNewUpdate}" Style="{StaticResource XAccentBtn}" Visibility="Hidden" />
-                            <materialDesign:PopupBox Padding="-2" StaysOpen="True" Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
-                                <ContentControl x:Name="pbTheme" />
-                            </materialDesign:PopupBox>
-                        </StackPanel>
-                    </Grid>
-                    <WrapPanel Margin="0,2,0,0">
+            <!-- Top bar: logo + pill nav -->
+            <Border Grid.Row="0" Padding="22,14,22,6">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontSize="24" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="V" />
+                        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="19" FontWeight="Bold" Foreground="{StaticResource XText}" Text="v2rayNG X" />
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="btnNewUpdate" Margin="0,0,10,0" Content="New update" Style="{StaticResource XAccentBtn}" Visibility="Hidden" />
+                        <Border Padding="5,3" Background="#0E1F18" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="24">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="btnNavHome" Content="Home" Style="{StaticResource XNavBtn}" />
+                                <Button x:Name="btnNavServers" Content="Servers" Style="{StaticResource XNavBtn}" />
+                                <Button x:Name="btnNavSettings" Content="Settings" Style="{StaticResource XNavBtn}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Hidden classic menus + status bar: commands stay bound, functions rehomed below -->
+            <Grid Visibility="Collapsed">
+                <WrapPanel Margin="0,2,0,0">
 
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
@@ -394,120 +403,96 @@
                         </Menu>
                     
                     </WrapPanel>
-                </StackPanel>
-            </Border>
+                <ContentControl x:Name="contentStatusBarView" />
+                <materialDesign:PopupBox x:Name="pbThemeHost" Padding="-2" StaysOpen="True" Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                    <ContentControl x:Name="pbTheme" />
+                </materialDesign:PopupBox>
+            </Grid>
 
-            <!-- Content -->
             <Grid Grid.Row="1">
                 <!-- ===== HOME ===== -->
-                <ScrollViewer x:Name="panelHome" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20,10,20,16" FlowDirection="RightToLeft">
-                        <TextBlock x:Name="txtStatusTitle" FontSize="30" FontWeight="Bold" Foreground="{StaticResource XText}" Text="قطع است" TextWrapping="Wrap" />
-                        <TextBlock x:Name="txtStatusSub" Margin="0,4,0,0" FontSize="14" Foreground="{StaticResource XAccent}" Text="" TextWrapping="Wrap" />
-                        <TextBlock x:Name="txtCurrentServer" Margin="0,2,0,0" FlowDirection="LeftToRight" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                <Grid x:Name="panelHome" Margin="22,8,22,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                        <Grid Width="216" Height="216" Margin="0,22,0,6" HorizontalAlignment="Center" FlowDirection="LeftToRight">
-                            <Ellipse x:Name="discGlow" Fill="#0E2A1E" Opacity="0.55">
+                    <StackPanel Grid.Column="0" Margin="0,0,24,0" VerticalAlignment="Center">
+                        <Grid Width="200" Height="200" HorizontalAlignment="Center">
+                            <!-- outer soft glow -->
+                            <Ellipse x:Name="discGlow" Margin="2" Fill="#123B2A" Opacity="0.5">
                                 <Ellipse.Effect>
-                                    <DropShadowEffect x:Name="discShadow" BlurRadius="42" Opacity="0.0" ShadowDepth="0" Color="#2ECC8F" />
+                                    <DropShadowEffect x:Name="discShadow" BlurRadius="46" Opacity="0.0" ShadowDepth="0" Color="#2ECC8F" />
                                 </Ellipse.Effect>
                             </Ellipse>
-                            <Ellipse x:Name="discEllipse" Margin="7" Stroke="#3A5A4A" StrokeThickness="2">
+                            <!-- drop shadow base for depth -->
+                            <Ellipse Margin="16,20,16,12" Fill="#000000" Opacity="0.45">
+                                <Ellipse.Effect><BlurEffect Radius="14" /></Ellipse.Effect>
+                            </Ellipse>
+                            <!-- gradient emerald ring -->
+                            <Ellipse x:Name="discRing" Margin="12" StrokeThickness="2.5">
+                                <Ellipse.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop x:Name="ringStop1" Offset="0" Color="#7FE8C0" />
+                                        <GradientStop x:Name="ringStop2" Offset="0.5" Color="#2ECC8F" />
+                                        <GradientStop x:Name="ringStop3" Offset="1" Color="#14532D" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Stroke>
                                 <Ellipse.Fill>
-                                    <RadialGradientBrush Center="0.38,0.32" GradientOrigin="0.38,0.32" RadiusX="0.85" RadiusY="0.85">
-                                        <GradientStop Offset="0" Color="#1C4432" />
-                                        <GradientStop Offset="0.6" Color="#0E241A" />
-                                        <GradientStop Offset="1" Color="#08160F" />
+                                    <RadialGradientBrush Center="0.36,0.30" GradientOrigin="0.36,0.30" RadiusX="0.9" RadiusY="0.9">
+                                        <GradientStop Offset="0" Color="#2A5C44" />
+                                        <GradientStop Offset="0.45" Color="#14382A" />
+                                        <GradientStop Offset="0.8" Color="#0A1F16" />
+                                        <GradientStop Offset="1" Color="#06120C" />
                                     </RadialGradientBrush>
                                 </Ellipse.Fill>
                             </Ellipse>
+                            <!-- inner bevel ring -->
+                            <Ellipse Margin="19" Stroke="#FFFFFF" StrokeThickness="1" Opacity="0.10" IsHitTestVisible="False" />
+                            <!-- glass highlight top-left -->
+                            <Ellipse Margin="34,24,74,104" Fill="#FFFFFF" Opacity="0.13" IsHitTestVisible="False">
+                                <Ellipse.Effect><BlurEffect Radius="16" /></Ellipse.Effect>
+                            </Ellipse>
+                            <!-- bottom inner shade -->
+                            <Ellipse Margin="40,108,40,26" Fill="#000000" Opacity="0.28" IsHitTestVisible="False">
+                                <Ellipse.Effect><BlurEffect Radius="18" /></Ellipse.Effect>
+                            </Ellipse>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                                <TextBlock x:Name="txtDiscV" HorizontalAlignment="Center" FontSize="86" FontWeight="Bold" Foreground="#5E7A6B" Text="V" />
-                                <TextBlock x:Name="txtConnectHint" Margin="0,-8,0,0" HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="13" Foreground="{StaticResource XSub}" Text="برای وصل شدن بزن" />
+                                <Grid Width="64" Height="64" HorizontalAlignment="Center">
+                                    <Path x:Name="powerArc" Data="M 18,10 A 24,24 0 1 0 46,10" Stroke="#5E7A6B" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                                    <Line x:Name="powerStem" X1="32" Y1="6" X2="32" Y2="30" Stroke="#5E7A6B" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Grid>
+                                <TextBlock x:Name="txtConnectHint" Margin="0,10,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource XSub}" Text="Tap to connect" />
                             </StackPanel>
-                            <Button x:Name="btnConnect" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="وصل / قطع">
+                            <Button x:Name="btnConnect" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Connect / Disconnect">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Ellipse x:Name="hit" Fill="Transparent" />
+                                        <Ellipse x:Name="hit" Margin="12" Fill="Transparent" />
                                         <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="hit" Property="Fill" Value="#0DFFFFFF" />
+                                            </Trigger>
                                             <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="hit" Property="Fill" Value="#142ECC8F" />
+                                                <Setter TargetName="hit" Property="Fill" Value="#1A2ECC8F" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
                         </Grid>
-
-                        <Button x:Name="btnBestServer" HorizontalAlignment="Center" Content="بهترین سرور" Style="{StaticResource XAccentBtn}" />
-                        <TextBlock x:Name="txtBestState" Margin="0,0,0,10" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
-
-                        <Border Style="{StaticResource XCard}">
-                            <Grid FlowDirection="LeftToRight">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="دانلود امروز" />
-                                    <TextBlock x:Name="txtStatsDown" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
-                                    <TextBlock x:Name="txtSpeedDown" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource XAccent}" Text="" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="آپلود امروز" />
-                                    <TextBlock x:Name="txtStatsUp" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
-                                    <TextBlock x:Name="txtSpeedUp" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource XAccent}" Text="" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock HorizontalAlignment="Center" FlowDirection="RightToLeft" FontSize="11" Foreground="{StaticResource XSub}" Text="مدت اتصال" />
-                                    <TextBlock x:Name="txtDuration" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="—" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Style="{StaticResource XCard}">
-                            <Grid>
-                                <StackPanel Margin="0,0,64,0">
-                                    <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="صرفه‌جویی ایران" />
-                                    <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="ترافیک ایران مستقیم می‌رود و از حجم کم نمی‌شود؛ تبلیغات مسدود است." TextWrapping="Wrap" />
-                                    <TextBlock x:Name="txtDataSaverState" Margin="0,3,0,0" FontSize="12" Foreground="{StaticResource XAccent}" Text="" />
-                                </StackPanel>
-                                <ToggleButton x:Name="togDataSaver" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
+                        <TextBlock x:Name="txtStatusTitle" Margin="0,16,0,0" HorizontalAlignment="Center" FontSize="27" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Disconnected" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock x:Name="txtStatusSub" Margin="0,5,0,0" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock x:Name="txtCurrentServer" Margin="0,3,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="txtTrafficLine" Margin="0,10,0,0" HorizontalAlignment="Center" FontSize="13" Foreground="{StaticResource XSub}" Text="" TextAlignment="Center" />
                     </StackPanel>
-                </ScrollViewer>
 
-                <!-- ===== SERVERS ===== -->
-                <Grid x:Name="panelServers" Margin="14,6,14,10" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" FlowDirection="RightToLeft">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox x:Name="cmbGroups" Grid.Column="0" Margin="0,0,8,8" DisplayMemberPath="Remarks" FontSize="13" Foreground="{StaticResource XText}" />
-                            <Button x:Name="btnRefreshSub" Grid.Column="1" Content="به‌روزرسانی اشتراک" Style="{StaticResource XPillBtn}" />
-                        </Grid>
-                        <TextBox x:Name="txtSearch" Margin="0,0,0,8" Padding="10,7" Background="{StaticResource XSurface}" BorderBrush="{StaticResource XBorder}" CaretBrush="{StaticResource XAccent}" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource XText}" ToolTip="Search server (Enter)" />
-                        <WrapPanel>
-                            <Button x:Name="btnPingAll" Content="تست پینگ همه" Style="{StaticResource XAccentBtn}" />
-                            <Button x:Name="btnSortPing" Content="مرتب‌سازی با پینگ" Style="{StaticResource XPillBtn}" />
-                            <Button x:Name="btnAddClipboard" Content="افزودن از کلیپ‌بورد" Style="{StaticResource XPillBtn}" />
-                            <Button x:Name="btnSubSetting2" Content="اشتراک‌ها" Style="{StaticResource XPillBtn}" />
-                            <Button x:Name="btnEditServer" Content="ویرایش" Style="{StaticResource XPillBtn}" />
-                            <Button x:Name="btnRemoveServer" Content="حذف" Style="{StaticResource XPillBtn}" />
-                        </WrapPanel>
-                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{StaticResource XSub}" Text="روی سرور بزن تا فعال شود." />
-                    </StackPanel>
-                    <ListBox x:Name="lstServers" Grid.Row="2" Background="Transparent" BorderThickness="0" FlowDirection="LeftToRight" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="lstHomeServers" Grid.Row="0" Background="Transparent" BorderThickness="0" FlowDirection="LeftToRight" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="Padding" Value="0" />
@@ -553,9 +538,116 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <StackPanel Grid.Row="3" FlowDirection="RightToLeft">
-                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Right" Content="نمای پیشرفته (همه گزینه‌ها)" FontSize="12" Foreground="{StaticResource XSub}" />
-                        <Border x:Name="borderAdvanced" Height="300" Margin="0,6,0,0" FlowDirection="LeftToRight" Visibility="Collapsed">
+                        <TextBlock x:Name="txtBestState" Grid.Row="1" Margin="0,2,0,8" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="btnBestServer" Grid.Column="0" Margin="0,0,6,0" Padding="14,12" Content="Best Server" Style="{StaticResource XAccentBtn}" />
+                            <Button x:Name="btnDataSaverPill" Grid.Column="1" Margin="6,0,0,0" Padding="14,12" Content="Data Saver: Off" Style="{StaticResource XPillBtn}" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- ===== SERVERS ===== -->
+                <Grid x:Name="panelServers" Margin="22,6,22,14" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="cmbGroups" Grid.Column="0" Margin="0,0,8,8" DisplayMemberPath="Remarks" FontSize="13" Foreground="{StaticResource XText}" />
+                            <Button x:Name="btnRefreshSub" Grid.Column="1" Content="Update subscription" Style="{StaticResource XPillBtn}" />
+                        </Grid>
+                        <TextBox x:Name="txtSearch" Margin="0,0,0,8" Padding="10,7" Background="{StaticResource XSurface}" BorderBrush="{StaticResource XBorder}" CaretBrush="{StaticResource XAccent}" FontSize="13" Foreground="{StaticResource XText}" ToolTip="Search server (Enter)" />
+                        <WrapPanel>
+                            <Button x:Name="btnPingAll" Content="Ping all" Style="{StaticResource XAccentBtn}" />
+                            <Button x:Name="btnSortPing" Content="Sort by ping" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddClipboard" Content="Add from clipboard" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddScan" Content="Scan QR" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddImage" Content="QR from image" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnSubSetting2" Content="Subscriptions" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnSubUpdateAll" Content="Update all subscriptions" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnEditServer" Content="Edit" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnRemoveServer" Content="Delete" Style="{StaticResource XPillBtn}" />
+                        </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Margin="0,6,10,0" FontSize="12" Foreground="{StaticResource XSub}" Text="Add:" />
+                            <Button x:Name="btnAddVless" Content="VLESS" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddVmess" Content="VMess" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddSs" Content="Shadowsocks" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddTrojan" Content="Trojan" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddHy2" Content="Hysteria2" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddWg" Content="WireGuard" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddSocks" Content="SOCKS" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddHttp" Content="HTTP" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddTuic" Content="TUIC" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddAnytls" Content="AnyTLS" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddNaive" Content="Naive" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddMasque" Content="MASQUE" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddCustom" Content="Custom" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddPolicy" Content="Policy group" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddChain" Content="Proxy chain" Style="{StaticResource XPillBtn}" />
+                            <Button x:Name="btnAddOutbound" Content="Custom outbound" Style="{StaticResource XPillBtn}" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{StaticResource XSub}" Text="Click a server to make it active." />
+                    </StackPanel>
+                    <ListBox x:Name="lstServers" Grid.Row="1" Background="Transparent" BorderThickness="0" FlowDirection="LeftToRight" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,8" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="card" Padding="12,10" Background="{StaticResource XSurface}" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="16" Cursor="Hand">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#123527" CornerRadius="22">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Remarks, Converter={StaticResource CountryBadge}}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock FontSize="14" FontWeight="Bold" Foreground="{StaticResource XText}" Text="{Binding Remarks}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}">
+                                                <Run Text="{Binding ConfigType}" /><Run Text="  ·  " /><Run Text="{Binding Network}" /><Run Text="  ·  " /><Run Text="{Binding Address}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Delay, Converter={StaticResource PingText}}" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource XAccent}" />
+                                        <Setter TargetName="card" Property="BorderThickness" Value="2" />
+                                        <Setter TargetName="card" Property="Background" Value="#123527" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="2">
+                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Left" Content="Advanced view (all options)" FontSize="12" Foreground="{StaticResource XSub}" />
+                        <Border x:Name="borderAdvanced" Height="240" Margin="0,6,0,0" Visibility="Collapsed">
                             <ContentControl x:Name="tabProfiles" />
                         </Border>
                     </StackPanel>
@@ -563,62 +655,73 @@
 
                 <!-- ===== SETTINGS ===== -->
                 <ScrollViewer x:Name="panelSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                    <StackPanel Margin="18,8,18,16" FlowDirection="RightToLeft">
-                        <TextBlock Margin="0,0,0,10" FontSize="22" FontWeight="Bold" Foreground="{StaticResource XText}" Text="تنظیمات" />
+                    <StackPanel Margin="22,8,22,16">
+                        <TextBlock Margin="0,0,0,10" FontSize="22" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Settings" />
                         <Border Style="{StaticResource XCard}">
                             <StackPanel>
                                 <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="System Proxy" />
-                                <TextBlock Margin="0,2,0,8" FontSize="12" Foreground="{StaticResource XSub}" Text="پروکسی سیستمی ویندوز؛ برای مرورگر و بیشتر برنامه‌ها کافی است." TextWrapping="Wrap" />
+                                <TextBlock Margin="0,2,0,8" FontSize="12" Foreground="{StaticResource XSub}" Text="Windows system proxy; enough for browsers and most apps." TextWrapping="Wrap" />
                                 <WrapPanel>
-                                    <Button x:Name="btnProxySet" Content="روشن" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnProxyClear" Content="خاموش" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxySet" Content="On" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxyClear" Content="Off" Style="{StaticResource XPillBtn}" />
                                     <Button x:Name="btnProxyPac" Content="PAC" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnProxyNothing" Content="بدون تغییر" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnProxyNothing" Content="No change" Style="{StaticResource XPillBtn}" />
                                 </WrapPanel>
                                 <Grid Margin="0,4,0,0">
                                     <StackPanel Margin="0,0,64,0">
                                         <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="TUN" />
-                                        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="همه ترافیک سیستم از سرور رد می‌شود؛ نیاز به اجرای برنامه با Administrator دارد." TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="Routes all system traffic through the server; requires running as Administrator." TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <ToggleButton x:Name="togTunSettings" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                    <ToggleButton x:Name="togTunSettings" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock x:Name="txtInboundInfo" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource XCard}">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Routing" />
+                                <ComboBox x:Name="cmbRoutingSettings" DisplayMemberPath="Remarks" FontSize="13" Foreground="{StaticResource XText}" />
+                                <Grid Margin="0,10,0,0">
+                                    <StackPanel Margin="0,0,64,0">
+                                        <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Iran Data Saver" />
+                                        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="Iran and local traffic go direct (no data usage), ads are blocked, everything else uses the server." TextWrapping="Wrap" />
+                                        <TextBlock x:Name="txtDataSaverState" Margin="0,3,0,0" FontSize="12" Foreground="{StaticResource XAccent}" Text="" />
+                                    </StackPanel>
+                                    <ToggleButton x:Name="togDataSaver" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource XCard}">
                             <StackPanel>
-                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="مسیریابی (Routing)" />
-                                <ComboBox x:Name="cmbRoutingSettings" DisplayMemberPath="Remarks" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource XText}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource XCard}">
-                            <StackPanel>
-                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="دسترسی سریع" />
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Quick access" />
                                 <WrapPanel>
-                                    <Button x:Name="btnOptSetting" Content="تنظیمات اصلی" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnRoutingSetting" Content="قوانین مسیریابی" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnOptSetting" Content="Core settings" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnRoutingSetting" Content="Routing rules" Style="{StaticResource XPillBtn}" />
                                     <Button x:Name="btnDnsSetting" Content="DNS" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnSubSetting3" Content="اشتراک‌ها" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnHotkey" Content="کلید میانبر" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnTemplate" Content="قالب کانفیگ" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnCheckUpdate2" Content="بررسی به‌روزرسانی" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnBackup2" Content="پشتیبان‌گیری" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnRebootAdmin" Content="اجرا با Administrator" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnOpenFolder" Content="پوشه برنامه" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnClearStats" Content="پاک کردن آمار" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnReload2" Content="بارگذاری مجدد هسته" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnSubSetting3" Content="Subscriptions" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnHotkey" Content="Global hotkeys" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnTemplate" Content="Config template" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnCheckUpdate2" Content="Check for updates" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnBackup2" Content="Backup / restore" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnRebootAdmin" Content="Restart as Administrator" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnUwp" Content="UWP loopback" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnOpenFolder" Content="App folder" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnClearStats" Content="Clear statistics" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnReload2" Content="Reload core" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnMinimizeTray" Content="Minimize to tray" Style="{StaticResource XPillBtn}" />
                                 </WrapPanel>
-                                <TextBlock Margin="0,4,0,8" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XText}" Text="پیش‌فرض منطقه‌ای" />
+                                <TextBlock Margin="0,4,0,8" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Regional preset" />
                                 <WrapPanel>
-                                    <Button x:Name="btnPresetIran" Content="ایران" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnPresetDefault" Content="پیش‌فرض" Style="{StaticResource XPillBtn}" />
-                                    <Button x:Name="btnPresetRussia" Content="روسیه" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnPresetIran" Content="Iran" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnPresetDefault" Content="Default" Style="{StaticResource XPillBtn}" />
+                                    <Button x:Name="btnPresetRussia" Content="Russia" Style="{StaticResource XPillBtn}" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource XCard}">
                             <StackPanel>
-                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="لاگ و اتصال‌ها" />
-                                <TabControl x:Name="tabMainSettings" Height="260" FlowDirection="LeftToRight">
+                                <TextBlock Margin="0,0,0,8" FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="Log and connections" />
+                                <TabControl x:Name="tabMainSettings" Height="240">
                                     <TabItem x:Name="tabMsgView" Header="Log" />
                                     <TabItem x:Name="tabClashProxies" Header="Proxies" />
                                     <TabItem x:Name="tabClashConnections" Header="Connections" />
@@ -630,22 +733,6 @@
 
                 <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
             </Grid>
-
-            <ContentControl x:Name="contentStatusBarView" Grid.Row="2" />
-
-            <!-- Bottom pill navigation -->
-            <Border Grid.Row="3" Margin="54,4,54,14" Padding="6,4" Background="#0E1F18" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="26" FlowDirection="RightToLeft">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button x:Name="btnNavHome" Grid.Column="0" Content="خانه" Style="{StaticResource XNavBtn}" />
-                    <Button x:Name="btnNavServers" Grid.Column="1" Content="سرورها" Style="{StaticResource XNavBtn}" />
-                    <Button x:Name="btnNavSettings" Grid.Column="2" Content="تنظیمات" Style="{StaticResource XNavBtn}" />
-                </Grid>
-            </Border>
         </Grid>
     </materialDesign:DialogHost>
 </base:WindowBase>

@@ -18,6 +18,13 @@ public partial class MainWindow
     private DateTime? _xConnectedSince;
     private bool _xSyncing;
     private bool _xBestRunning;
+    private string _xTraffic = "";
+
+    private void RefreshTrafficLine()
+    {
+        var dur = _xConnectedSince == null ? "" : $"   ·   {(DateTime.Now - _xConnectedSince.Value):hh\\:mm\\:ss}";
+        txtTrafficLine.Text = _xTraffic.Length > 0 ? _xTraffic + dur : (dur.Length > 0 ? dur.Trim(' ', '·') : "");
+    }
 
     private static readonly Brush XAccentBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0xCC, 0x8F));
     private static readonly Brush XDimBrush = new SolidColorBrush(Color.FromRgb(0x5E, 0x7A, 0x6B));
@@ -34,9 +41,11 @@ public partial class MainWindow
         btnConnect.Click += async (_, _) => await ToggleConnectionAsync();
         btnBestServer.Click += async (_, _) => await BestServerAsync();
         togDataSaver.Click += (_, _) => ToggleDataSaver();
+        btnDataSaverPill.Click += (_, _) => { togDataSaver.IsChecked = togDataSaver.IsChecked != true; ToggleDataSaver(); RefreshXHome(); };
 
         // Servers
-        lstServers.SelectionChanged += async (_, _) => await ServerCardSelectedAsync();
+        lstServers.SelectionChanged += async (_, _) => await ServerCardSelectedAsync(lstServers);
+        lstHomeServers.SelectionChanged += async (_, _) => await ServerCardSelectedAsync(lstHomeServers);
         cmbGroups.SelectionChanged += (_, _) =>
         {
             if (!_xSyncing && ViewModel != null && cmbGroups.SelectedItem is SubItem sub)
@@ -57,6 +66,25 @@ public partial class MainWindow
         btnSortPing.Click += (_, _) => Exec(ViewModel?.ProfilesViewModel.SortServerResultCmd);
         btnAddClipboard.Click += (_, _) => Exec(ViewModel?.AddServerViaClipboardCmd);
         btnSubSetting2.Click += (_, _) => Exec(ViewModel?.SubSettingCmd);
+        btnAddScan.Click += (_, _) => Exec(ViewModel?.AddServerViaScanCmd);
+        btnAddImage.Click += (_, _) => Exec(ViewModel?.AddServerViaImageCmd);
+        btnSubUpdateAll.Click += (_, _) => Exec(ViewModel?.SubUpdateCmd);
+        btnAddVless.Click += (_, _) => Exec(ViewModel?.AddVlessServerCmd);
+        btnAddVmess.Click += (_, _) => Exec(ViewModel?.AddVmessServerCmd);
+        btnAddSs.Click += (_, _) => Exec(ViewModel?.AddShadowsocksServerCmd);
+        btnAddTrojan.Click += (_, _) => Exec(ViewModel?.AddTrojanServerCmd);
+        btnAddHy2.Click += (_, _) => Exec(ViewModel?.AddHysteria2ServerCmd);
+        btnAddWg.Click += (_, _) => Exec(ViewModel?.AddWireguardServerCmd);
+        btnAddSocks.Click += (_, _) => Exec(ViewModel?.AddSocksServerCmd);
+        btnAddHttp.Click += (_, _) => Exec(ViewModel?.AddHttpServerCmd);
+        btnAddTuic.Click += (_, _) => Exec(ViewModel?.AddTuicServerCmd);
+        btnAddAnytls.Click += (_, _) => Exec(ViewModel?.AddAnytlsServerCmd);
+        btnAddNaive.Click += (_, _) => Exec(ViewModel?.AddNaiveServerCmd);
+        btnAddMasque.Click += (_, _) => Exec(ViewModel?.AddMasqueServerCmd);
+        btnAddCustom.Click += (_, _) => Exec(ViewModel?.AddCustomServerCmd);
+        btnAddPolicy.Click += (_, _) => Exec(ViewModel?.AddPolicyGroupServerCmd);
+        btnAddChain.Click += (_, _) => Exec(ViewModel?.AddProxyChainServerCmd);
+        btnAddOutbound.Click += (_, _) => Exec(ViewModel?.AddCustomOutboundServerCmd);
         btnEditServer.Click += (_, _) => Exec(ViewModel?.ProfilesViewModel.EditServerCmd);
         btnRemoveServer.Click += (_, _) => Exec(ViewModel?.ProfilesViewModel.RemoveServerCmd);
         togAdvanced.Click += (_, _) =>
@@ -93,6 +121,8 @@ public partial class MainWindow
         btnOpenFolder.Click += (_, _) => Exec(ViewModel?.OpenTheFileLocationCmd);
         btnClearStats.Click += (_, _) => Exec(ViewModel?.ClearServerStatisticsCmd);
         btnReload2.Click += (_, _) => Exec(ViewModel?.ReloadCmd);
+        btnUwp.Click += (_, _) => MenuSettingsSetUWP_Click(btnUwp, new RoutedEventArgs());
+        btnMinimizeTray.Click += (_, _) => MenuClose_Click(btnMinimizeTray, new RoutedEventArgs());
         btnPresetIran.Click += (_, _) => Exec(ViewModel?.RegionalPresetIranCmd);
         btnPresetDefault.Click += (_, _) => Exec(ViewModel?.RegionalPresetDefaultCmd);
         btnPresetRussia.Click += (_, _) => Exec(ViewModel?.RegionalPresetRussiaCmd);
@@ -157,7 +187,7 @@ public partial class MainWindow
         {
             if (_config.IndexId.IsNullOrEmpty() && ActiveProfile == null)
             {
-                txtStatusSub.Text = "اول یک سرور انتخاب کن";
+                txtStatusSub.Text = "Select a server first";
                 ShowXPanel(1);
                 return;
             }
@@ -176,12 +206,12 @@ public partial class MainWindow
         var items = ViewModel.ProfilesViewModel.ProfileItems;
         if (items.Count == 0)
         {
-            txtBestState.Text = "سروری نیست؛ اول اشتراک یا کانفیگ اضافه کن";
+            txtBestState.Text = "No servers yet — add a subscription or config first.";
             return;
         }
         _xBestRunning = true;
         btnBestServer.IsEnabled = false;
-        txtBestState.Text = "در حال تست پینگ سرورها…";
+        txtBestState.Text = "Testing server ping…";
         try
         {
             Exec(ViewModel.ProfilesViewModel.FastRealPingCmd);
@@ -209,11 +239,11 @@ public partial class MainWindow
             var best = items.Where(t => t.Delay > 0).OrderBy(t => t.Delay).FirstOrDefault();
             if (best == null)
             {
-                txtBestState.Text = "هیچ سروری پاسخ نداد";
+                txtBestState.Text = "No server responded.";
                 return;
             }
             await ViewModel.ProfilesViewModel.SetDefaultServer(best.IndexId);
-            txtBestState.Text = $"بهترین: {best.Remarks} — {best.Delay} ms";
+            txtBestState.Text = $"Best: {best.Remarks} — {best.Delay} ms";
             if (!IsConnected)
             {
                 Exec(ViewModel.StatusBarViewModel.SystemProxySetCmd);
@@ -242,15 +272,15 @@ public partial class MainWindow
         var target = togDataSaver.IsChecked == true ? SaverRouting : GlobalRouting;
         if (target == null)
         {
-            txtDataSaverState.Text = "پیش‌فرض مسیریابی پیدا نشد؛ از تنظیمات مسیریابی بررسی کن";
+            txtDataSaverState.Text = "Data-saver routing preset not found; check Routing rules.";
             return;
         }
         ViewModel.StatusBarViewModel.SelectedRouting = target;
     }
 
-    private async Task ServerCardSelectedAsync()
+    private async Task ServerCardSelectedAsync(ListBox source)
     {
-        if (_xSyncing || ViewModel == null || lstServers.SelectedItem is not ProfileItemModel item)
+        if (_xSyncing || ViewModel == null || source.SelectedItem is not ProfileItemModel item)
         {
             return;
         }
@@ -276,6 +306,10 @@ public partial class MainWindow
             {
                 lstServers.ItemsSource = ViewModel.ProfilesViewModel.ProfileItems;
             }
+            if (!ReferenceEquals(lstHomeServers.ItemsSource, ViewModel.ProfilesViewModel.ProfileItems))
+            {
+                lstHomeServers.ItemsSource = ViewModel.ProfilesViewModel.ProfileItems;
+            }
             if (!ReferenceEquals(cmbGroups.ItemsSource, ViewModel.ProfilesViewModel.SubItems))
             {
                 cmbGroups.ItemsSource = ViewModel.ProfilesViewModel.SubItems;
@@ -285,6 +319,10 @@ public partial class MainWindow
             if (active != null && !ReferenceEquals(lstServers.SelectedItem, active))
             {
                 lstServers.SelectedItem = active;
+            }
+            if (active != null && !ReferenceEquals(lstHomeServers.SelectedItem, active))
+            {
+                lstHomeServers.SelectedItem = active;
             }
         }
         finally
@@ -300,10 +338,8 @@ public partial class MainWindow
         {
             return;
         }
-        txtStatsDown.Text = Utils.HumanFy(update.TodayDown);
-        txtStatsUp.Text = Utils.HumanFy(update.TodayUp);
-        txtSpeedDown.Text = $"↓ {Utils.HumanFy(update.ProxyDown)}/s";
-        txtSpeedUp.Text = $"↑ {Utils.HumanFy(update.ProxyUp)}/s";
+        _xTraffic = $"↓ {Utils.HumanFy(update.TodayDown)}   ↑ {Utils.HumanFy(update.TodayUp)}   ·   ↓ {Utils.HumanFy(update.ProxyDown)}/s  ↑ {Utils.HumanFy(update.ProxyUp)}/s";
+        RefreshTrafficLine();
     }
 
     private void RefreshXHome()
@@ -314,20 +350,18 @@ public partial class MainWindow
         }
         var connected = IsConnected;
         var active = ActiveProfile;
-        var (code, faName) = CountryInfo.Parse(active?.Remarks);
+        var (code, countryName) = CountryInfo.Parse(active?.Remarks);
 
         if (connected)
         {
             _xConnectedSince ??= DateTime.Now;
-            txtStatusTitle.Text = faName.Length > 0 ? $"متصلی به {faName}" : "متصلی";
+            txtStatusTitle.Text = countryName.Length > 0 ? $"Connected to {countryName}" : "Connected";
         }
         else
         {
             _xConnectedSince = null;
-            txtStatusTitle.Text = "قطع است";
-            txtDuration.Text = "—";
-            txtSpeedDown.Text = "";
-            txtSpeedUp.Text = "";
+            txtStatusTitle.Text = "Disconnected";
+            _xTraffic = "";
         }
 
         if (active != null)
@@ -338,22 +372,20 @@ public partial class MainWindow
         }
         else
         {
-            txtStatusSub.Text = "سروری انتخاب نشده";
+            txtStatusSub.Text = "No server selected";
             txtCurrentServer.Text = "";
         }
 
-        txtConnectHint.Text = connected ? "برای قطع بزن" : "برای وصل شدن بزن";
-        txtDiscV.Foreground = connected ? XAccentBrush : XDimBrush;
-        discEllipse.Stroke = connected ? XAccentBrush : XDimBrush;
-        discShadow.Opacity = connected ? 0.55 : 0.0;
+        txtConnectHint.Text = connected ? "Tap to disconnect" : "Tap to connect";
+        powerArc.Stroke = connected ? XAccentBrush : XDimBrush;
+        powerStem.Stroke = connected ? XAccentBrush : XDimBrush;
+        ringStop1.Color = connected ? Color.FromRgb(0x7F, 0xE8, 0xC0) : Color.FromRgb(0x4A, 0x5F, 0x55);
+        ringStop2.Color = connected ? Color.FromRgb(0x2E, 0xCC, 0x8F) : Color.FromRgb(0x33, 0x44, 0x3C);
+        ringStop3.Color = connected ? Color.FromRgb(0x14, 0x53, 0x2D) : Color.FromRgb(0x1C, 0x2A, 0x24);
+        discShadow.Opacity = connected ? 0.6 : 0.0;
+        discGlow.Opacity = connected ? 0.85 : 0.4;
 
-        if (_xConnectedSince != null)
-        {
-            var span = DateTime.Now - _xConnectedSince.Value;
-            txtDuration.Text = span.TotalHours >= 1
-                ? $"{(int)span.TotalHours}:{span.Minutes:00}:{span.Seconds:00}"
-                : $"{span.Minutes:00}:{span.Seconds:00}";
-        }
+RefreshTrafficLine();
 
         // Data-saver toggle reflects the real active routing.
         var saver = SaverRouting;
@@ -365,7 +397,8 @@ public partial class MainWindow
             togDataSaver.IsChecked = saverOn;
             txtDataSaverState.Text = saver == null
                 ? ""
-                : saverOn ? "فعال است" : $"خاموش است — مسیریابی فعلی: {selected?.Remarks}";
+                : saverOn ? "On" : $"Off — current routing: {selected?.Remarks}";
+            btnDataSaverPill.Content = saverOn ? "Data Saver: On" : "Data Saver: Off";
             togTunSettings.IsChecked = ViewModel.StatusBarViewModel.EnableTun;
             if (!ReferenceEquals(cmbRoutingSettings.ItemsSource, ViewModel.StatusBarViewModel.RoutingItems))
             {
@@ -387,9 +420,8 @@ public partial class MainWindow
         btnProxyPac.Background = proxyType == ESysProxyType.Pac ? XNavActive : XNavIdle;
         btnProxyNothing.Background = proxyType == ESysProxyType.Unchanged ? XNavActive : XNavIdle;
 
-        if (panelServers.Visibility == Visibility.Visible)
-        {
-            SyncServersPanel();
-        }
+        var inbound = ViewModel.StatusBarViewModel.InboundDisplay;
+        txtInboundInfo.Text = string.IsNullOrWhiteSpace(inbound) ? "" : $"Local proxy: {inbound}";
+        SyncServersPanel();
     }
 }

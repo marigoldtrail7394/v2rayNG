@@ -114,11 +114,10 @@ public static class ConfigHandler
         config.UiItem.MainColumnItem ??= [];
         config.UiItem.WindowSizeItem ??= [];
 
-        if (config.UiItem.CurrentLanguage.IsNullOrEmpty())
+        // v2rayNG X v3: English UI (migrate empty/Persian from v2)
+        if (config.UiItem.CurrentLanguage.IsNullOrEmpty() || config.UiItem.CurrentLanguage == "fa")
         {
-            config.UiItem.CurrentLanguage = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.CurrentCultureIgnoreCase)
-                ? Global.Languages.First()
-                : Global.Languages[2];
+            config.UiItem.CurrentLanguage = "en";
         }
 
         config.ConstItem ??= new ConstItem();
@@ -2670,7 +2669,7 @@ public static class ConfigHandler
         // v2rayNG X: Iran data-saver (Iran direct, ads blocked, rest proxy)
         var itemSaver = new RoutingItem()
         {
-            Remarks = "صرفه‌جویی ایران (Iran Data Saver)",
+            Remarks = "Iran Data Saver",
             Url = string.Empty,
             Sort = maxSort + 1,
         };

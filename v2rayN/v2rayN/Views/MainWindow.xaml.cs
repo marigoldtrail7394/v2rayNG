@@ -143,7 +143,7 @@ public partial class MainWindow
              .DisposeWith(disposables);
         });
 
-        Title = $"v2rayNG X - {Utils.GetVersion()} - {(Utils.IsAdministrator() ? ResUI.RunAsAdmin : ResUI.NotRunAsAdmin)}";
+        Title = $"v2rayNG X - {Utils.GetVersion()}" + (Utils.IsAdministrator() ? " (Administrator)" : "");
         InitXShell();
         if (_config.UiItem.AutoHideStartup)
         {
@@ -329,12 +329,11 @@ public partial class MainWindow
 
     private void RestoreUI()
     {
-        // v2rayNG X shell is portrait; a saved size from the old wide layout
-        // (>=800 wide) is reset to the new default. Smaller user sizes are kept.
-        if (Width >= 800)
+        // v2rayNG X v3 shell is wide/horizontal; reset saved portrait sizes.
+        if (Width < 820 || Height > Width)
         {
-            Width = 460;
-            Height = 760;
+            Width = 1000;
+            Height = 640;
         }
     }
 
