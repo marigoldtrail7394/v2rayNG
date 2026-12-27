@@ -86,15 +86,10 @@ jobs:
           name: screenshots
           path: screenshot-*.png
           if-no-files-found: error
-      - name: Commit screenshots to branch
+      - name: Publish screenshots as release
         shell: pwsh
-        run: |
-          git config user.name "ci"; git config user.email "ci@localhost"
-          git init shotrepo; Set-Location shotrepo
-          git checkout --orphan screenshot-out
-          Copy-Item ../screenshot-*.png .
-          git add *.png; git commit -m "screenshots $env:GITHUB_RUN_NUMBER" --quiet
-          git remote add origin "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git"
-          git push --force origin screenshot-out
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "shot-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag (Get-ChildItem screenshot-*.png).FullName --repo $env:GITHUB_REPOSITORY --title "screenshots $tag" --notes "windows v2 screenshots" --target $env:GITHUB_SHA
