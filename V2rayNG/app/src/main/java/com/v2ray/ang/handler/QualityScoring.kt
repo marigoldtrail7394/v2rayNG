@@ -52,7 +52,10 @@ object QualityScoring {
         val cv = if (median > 0) jitter / median else 1.0
         val jitterPart = 15.0 * (1.0 - (cv / 0.8).coerceIn(0.0, 1.0))
 
-        var total = successPart + delayPart + jitterPart
+        // Delay/jitter only count in proportion to completed probes: one
+        // lucky fast answer among failures must not look steady or fast.
+        val successRate = successes.size.toDouble() / samples.size
+        var total = successPart + (delayPart + jitterPart) * successRate
         var weight = 80.0
         if (payloadMillis > 0L && payloadBytes > 0) {
             val kbps = payloadBytes * 8.0 / payloadMillis // bits per ms = kbit/s
