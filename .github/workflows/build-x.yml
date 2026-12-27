@@ -63,23 +63,23 @@ jobs:
             $bmp.Save("$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose(); $bmp.Dispose()
           }
-          Shot "screenshot-v3-home"
+          Shot "screenshot-v4-home"
           # click Servers nav (top-right pill), then Settings
           Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,System.IntPtr e);' -Name U -Namespace W
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           function ClickAt($x,$y){ [W.U]::SetCursorPos($x,$y); Start-Sleep -Milliseconds 400; [W.U]::mouse_event(2,0,0,0,[System.IntPtr]::Zero); [W.U]::mouse_event(4,0,0,0,[System.IntPtr]::Zero); Start-Sleep -Seconds 2 }
           # window is centered 1000x640; nav pills near top-right of window
           $wx = [int](($b.Width-1000)/2); $wy = [int](($b.Height-640)/2)
-          ClickAt ($wx+840) ($wy+52); Shot "screenshot-v3-servers"
-          ClickAt ($wx+930) ($wy+52); Shot "screenshot-v3-settings"
+          ClickAt ($wx+840) ($wy+52); Shot "screenshot-v4-servers"
+          ClickAt ($wx+930) ($wy+52); Shot "screenshot-v4-settings"
           Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-          Get-ChildItem screenshot-v3-*.png | Select-Object Name, Length
+          Get-ChildItem screenshot-v4-*.png | Select-Object Name, Length
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: screenshot-v3
-          path: screenshot-v3-*.png
+          name: screenshot-v4
+          path: screenshot-v4-*.png
           if-no-files-found: warn
 
       - name: Publish screenshots release
@@ -87,21 +87,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "shot-v3-$env:GITHUB_RUN_NUMBER"
-          gh release create $tag screenshot-v3-home.png screenshot-v3-servers.png screenshot-v3-settings.png --title "v3 screenshots $tag" --notes "screenshots" --target $env:GITHUB_SHA
+          $tag = "shot-v4-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag screenshot-v4-home.png screenshot-v4-servers.png screenshot-v4-settings.png --title "v4 screenshots $tag" --notes "screenshots" --target $env:GITHUB_SHA
 
       - name: Zip
         shell: pwsh
         run: |
-          Compress-Archive -Path out/v2rayNG-X -DestinationPath v2rayNG-X-windows-x64-v3.zip -CompressionLevel Optimal
-          Get-Item v2rayNG-X-windows-x64-v3.zip | Select-Object Name, Length
-          Get-FileHash v2rayNG-X-windows-x64-v3.zip -Algorithm SHA256
+          Compress-Archive -Path out/v2rayNG-X -DestinationPath v2rayNG-X-windows-x64-v4.zip -CompressionLevel Optimal
+          Get-Item v2rayNG-X-windows-x64-v4.zip | Select-Object Name, Length
+          Get-FileHash v2rayNG-X-windows-x64-v4.zip -Algorithm SHA256
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2rayNG-X-windows-x64-v3
-          path: v2rayNG-X-windows-x64-v3.zip
+          name: v2rayNG-X-windows-x64-v4
+          path: v2rayNG-X-windows-x64-v4.zip
           if-no-files-found: error
 
       - name: Publish release asset
@@ -109,9 +109,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "x-v3-$env:GITHUB_RUN_NUMBER"
-          gh release create $tag v2rayNG-X-windows-x64-v3.zip --title "v2rayNG X windows v3 ($tag)" --notes "v2rayNG X Windows UI redesign build $tag" --target $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { gh release upload $tag v2rayNG-X-windows-x64-v3.zip --clobber }
+          $tag = "x-v4-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag v2rayNG-X-windows-x64-v4.zip --title "v2rayNG X windows v4 ($tag)" --notes "v2rayNG X Windows UI redesign build $tag" --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag v2rayNG-X-windows-x64-v4.zip --clobber }
 
       - name: Push build log on failure
         if: failure()

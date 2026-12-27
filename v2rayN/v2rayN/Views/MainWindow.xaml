@@ -25,9 +25,9 @@
     mc:Ignorable="d">
     <Window.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Offset="0" Color="#0E3B2A" />
-            <GradientStop Offset="0.45" Color="#07130E" />
-            <GradientStop Offset="1" Color="#030806" />
+            <GradientStop Offset="0" Color="#050505" />
+            <GradientStop Offset="0.45" Color="#050505" />
+            <GradientStop Offset="1" Color="#050505" />
         </LinearGradientBrush>
     </Window.Background>
     <Window.Resources>
@@ -38,11 +38,11 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
             <conv:CountryBadgeConverter x:Key="CountryBadge" />
             <conv:PingTextConverter x:Key="PingText" />
-            <SolidColorBrush x:Key="XText" Color="#EDF5F0" />
-            <SolidColorBrush x:Key="XSub" Color="#A9BDB2" />
-            <SolidColorBrush x:Key="XAccent" Color="#2ECC8F" />
-            <SolidColorBrush x:Key="XSurface" Color="#0E1F18" />
-            <SolidColorBrush x:Key="XBorder" Color="#1E352A" />
+            <SolidColorBrush x:Key="XText" Color="#F3EFE8" />
+            <SolidColorBrush x:Key="XSub" Color="#8B8474" />
+            <SolidColorBrush x:Key="XAccent" Color="#D9C69A" />
+            <SolidColorBrush x:Key="XSurface" Color="#050505" />
+            <SolidColorBrush x:Key="XBorder" Color="#2B2822" />
             <Style x:Key="XCard" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource XSurface}" />
                 <Setter Property="BorderBrush" Value="{StaticResource XBorder}" />
@@ -52,7 +52,7 @@
                 <Setter Property="Margin" Value="0,0,0,12" />
             </Style>
             <Style x:Key="XPillBtn" TargetType="Button">
-                <Setter Property="Background" Value="#123527" />
+                <Setter Property="Background" Value="#050505" />
                 <Setter Property="Foreground" Value="{StaticResource XText}" />
                 <Setter Property="BorderBrush" Value="{StaticResource XBorder}" />
                 <Setter Property="BorderThickness" Value="1" />
@@ -68,7 +68,7 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#1A4632" />
+                                    <Setter TargetName="bd" Property="Background" Value="#171410" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="bd" Property="Opacity" Value="0.75" />
@@ -82,8 +82,8 @@
                 </Setter>
             </Style>
             <Style x:Key="XAccentBtn" BasedOn="{StaticResource XPillBtn}" TargetType="Button">
-                <Setter Property="Background" Value="{StaticResource XAccent}" />
-                <Setter Property="Foreground" Value="#04241A" />
+                <Setter Property="Background" Value="#E8DCC3" />
+                <Setter Property="Foreground" Value="#171410" />
                 <Setter Property="FontWeight" Value="Bold" />
             </Style>
             <Style x:Key="XNavBtn" BasedOn="{StaticResource XPillBtn}" TargetType="Button">
@@ -117,7 +117,7 @@
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="btnNewUpdate" Margin="0,0,10,0" Content="New update" Style="{StaticResource XAccentBtn}" Visibility="Hidden" />
-                        <Border Padding="5,3" Background="#0E1F18" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="24">
+                        <Border Padding="5,3" Background="#050505" BorderBrush="{StaticResource XBorder}" BorderThickness="1" CornerRadius="24">
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="btnNavHome" Content="Home" Style="{StaticResource XNavBtn}" />
                                 <Button x:Name="btnNavServers" Content="Servers" Style="{StaticResource XNavBtn}" />
@@ -419,48 +419,20 @@
 
                     <StackPanel Grid.Column="0" Margin="0,0,24,0" VerticalAlignment="Center">
                         <Grid Width="200" Height="200" HorizontalAlignment="Center">
-                            <!-- outer soft glow -->
-                            <Ellipse x:Name="discGlow" Margin="2" Fill="#123B2A" Opacity="0.5">
-                                <Ellipse.Effect>
-                                    <DropShadowEffect x:Name="discShadow" BlurRadius="46" Opacity="0.0" ShadowDepth="0" Color="#2ECC8F" />
-                                </Ellipse.Effect>
-                            </Ellipse>
-                            <!-- drop shadow base for depth -->
-                            <Ellipse Margin="16,20,16,12" Fill="#000000" Opacity="0.45">
-                                <Ellipse.Effect><BlurEffect Radius="14" /></Ellipse.Effect>
-                            </Ellipse>
-                            <!-- gradient emerald ring -->
-                            <Ellipse x:Name="discRing" Margin="12" StrokeThickness="2.5">
-                                <Ellipse.Stroke>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop x:Name="ringStop1" Offset="0" Color="#7FE8C0" />
-                                        <GradientStop x:Name="ringStop2" Offset="0.5" Color="#2ECC8F" />
-                                        <GradientStop x:Name="ringStop3" Offset="1" Color="#14532D" />
-                                    </LinearGradientBrush>
-                                </Ellipse.Stroke>
+                            <!-- simple chic disc: thin warm ring + flat champagne circle -->
+                            <Ellipse Margin="12" Fill="#050505" Stroke="#3A352B" StrokeThickness="1" />
+                            <Ellipse x:Name="discFill" Margin="30" Stroke="#33302A" StrokeThickness="1">
                                 <Ellipse.Fill>
-                                    <RadialGradientBrush Center="0.36,0.30" GradientOrigin="0.36,0.30" RadiusX="0.9" RadiusY="0.9">
-                                        <GradientStop Offset="0" Color="#2A5C44" />
-                                        <GradientStop Offset="0.45" Color="#14382A" />
-                                        <GradientStop Offset="0.8" Color="#0A1F16" />
-                                        <GradientStop Offset="1" Color="#06120C" />
-                                    </RadialGradientBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop x:Name="fillStop1" Offset="0" Color="#050505" />
+                                        <GradientStop x:Name="fillStop2" Offset="1" Color="#050505" />
+                                    </LinearGradientBrush>
                                 </Ellipse.Fill>
-                            </Ellipse>
-                            <!-- inner bevel ring -->
-                            <Ellipse Margin="19" Stroke="#FFFFFF" StrokeThickness="1" Opacity="0.10" IsHitTestVisible="False" />
-                            <!-- glass highlight top-left -->
-                            <Ellipse Margin="34,24,74,104" Fill="#FFFFFF" Opacity="0.13" IsHitTestVisible="False">
-                                <Ellipse.Effect><BlurEffect Radius="16" /></Ellipse.Effect>
-                            </Ellipse>
-                            <!-- bottom inner shade -->
-                            <Ellipse Margin="40,108,40,26" Fill="#000000" Opacity="0.28" IsHitTestVisible="False">
-                                <Ellipse.Effect><BlurEffect Radius="18" /></Ellipse.Effect>
                             </Ellipse>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <Grid Width="64" Height="64" HorizontalAlignment="Center">
-                                    <Path x:Name="powerArc" Data="M 18,10 A 24,24 0 1 0 46,10" Stroke="#5E7A6B" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
-                                    <Line x:Name="powerStem" X1="32" Y1="6" X2="32" Y2="30" Stroke="#5E7A6B" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Path x:Name="powerArc" Data="M 18,10 A 24,24 0 1 0 46,10" Stroke="#8B8474" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                                    <Line x:Name="powerStem" X1="32" Y1="6" X2="32" Y2="30" Stroke="#8B8474" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                                 </Grid>
                                 <TextBlock x:Name="txtConnectHint" Margin="0,10,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource XSub}" Text="Tap to connect" />
                             </StackPanel>
@@ -473,7 +445,7 @@
                                                 <Setter TargetName="hit" Property="Fill" Value="#0DFFFFFF" />
                                             </Trigger>
                                             <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="hit" Property="Fill" Value="#1A2ECC8F" />
+                                                <Setter TargetName="hit" Property="Fill" Value="#14E8DCC3" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -516,7 +488,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#123527" CornerRadius="22">
+                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#050505" CornerRadius="22">
                                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Remarks, Converter={StaticResource CountryBadge}}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
@@ -532,7 +504,7 @@
                                     <DataTrigger Binding="{Binding IsActive}" Value="True">
                                         <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource XAccent}" />
                                         <Setter TargetName="card" Property="BorderThickness" Value="2" />
-                                        <Setter TargetName="card" Property="Background" Value="#123527" />
+                                        <Setter TargetName="card" Property="Background" Value="#050505" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -624,7 +596,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#123527" CornerRadius="22">
+                                        <Border Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center" Background="#050505" CornerRadius="22">
                                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource XAccent}" Text="{Binding Remarks, Converter={StaticResource CountryBadge}}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
@@ -640,14 +612,14 @@
                                     <DataTrigger Binding="{Binding IsActive}" Value="True">
                                         <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource XAccent}" />
                                         <Setter TargetName="card" Property="BorderThickness" Value="2" />
-                                        <Setter TargetName="card" Property="Background" Value="#123527" />
+                                        <Setter TargetName="card" Property="Background" Value="#050505" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel Grid.Row="2">
-                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="12,5" Background="#123527" BorderBrush="{StaticResource XBorder}" Content="Advanced view (all options)" FontSize="12" Foreground="{StaticResource XText}" />
+                        <ToggleButton x:Name="togAdvanced" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="12,5" Background="#050505" BorderBrush="{StaticResource XBorder}" Content="Advanced view (all options)" FontSize="12" Foreground="{StaticResource XText}" />
                         <Border x:Name="borderAdvanced" Height="240" Margin="0,6,0,0" Visibility="Collapsed">
                             <ContentControl x:Name="tabProfiles" />
                         </Border>

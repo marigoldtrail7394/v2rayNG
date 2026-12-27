@@ -26,10 +26,12 @@ public partial class MainWindow
         txtTrafficLine.Text = _xTraffic.Length > 0 ? _xTraffic + dur : (dur.Length > 0 ? dur.Trim(' ', '·') : "");
     }
 
-    private static readonly Brush XAccentBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0xCC, 0x8F));
-    private static readonly Brush XDimBrush = new SolidColorBrush(Color.FromRgb(0x5E, 0x7A, 0x6B));
-    private static readonly Brush XNavActive = new SolidColorBrush(Color.FromRgb(0x1A, 0x46, 0x32));
+    private static readonly Brush XAccentBrush = new SolidColorBrush(Color.FromRgb(0x17, 0x14, 0x10));
+    private static readonly Brush XDimBrush = new SolidColorBrush(Color.FromRgb(0x8B, 0x84, 0x74));
+    private static readonly Brush XNavActive = new SolidColorBrush(Color.FromRgb(0xE8, 0xDC, 0xC3));
     private static readonly Brush XNavIdle = Brushes.Transparent;
+    private static readonly Brush XDarkBrush = new SolidColorBrush(Color.FromRgb(0x17, 0x14, 0x10));
+    private static readonly Brush XTextBrush = new SolidColorBrush(Color.FromRgb(0xF3, 0xEF, 0xE8));
 
     private void InitXShell()
     {
@@ -155,6 +157,9 @@ public partial class MainWindow
         btnNavHome.Background = index == 0 ? XNavActive : XNavIdle;
         btnNavServers.Background = index == 1 ? XNavActive : XNavIdle;
         btnNavSettings.Background = index == 2 ? XNavActive : XNavIdle;
+        btnNavHome.Foreground = index == 0 ? XDarkBrush : XTextBrush;
+        btnNavServers.Foreground = index == 1 ? XDarkBrush : XTextBrush;
+        btnNavSettings.Foreground = index == 2 ? XDarkBrush : XTextBrush;
         if (index == 1)
         {
             SyncServersPanel();
@@ -379,11 +384,9 @@ public partial class MainWindow
         txtConnectHint.Text = connected ? "Tap to disconnect" : "Tap to connect";
         powerArc.Stroke = connected ? XAccentBrush : XDimBrush;
         powerStem.Stroke = connected ? XAccentBrush : XDimBrush;
-        ringStop1.Color = connected ? Color.FromRgb(0x7F, 0xE8, 0xC0) : Color.FromRgb(0x4A, 0x5F, 0x55);
-        ringStop2.Color = connected ? Color.FromRgb(0x2E, 0xCC, 0x8F) : Color.FromRgb(0x33, 0x44, 0x3C);
-        ringStop3.Color = connected ? Color.FromRgb(0x14, 0x53, 0x2D) : Color.FromRgb(0x1C, 0x2A, 0x24);
-        discShadow.Opacity = connected ? 0.6 : 0.0;
-        discGlow.Opacity = connected ? 0.85 : 0.4;
+        fillStop1.Color = connected ? Color.FromRgb(0xF1, 0xE7, 0xD0) : Color.FromRgb(0x05, 0x05, 0x05);
+        fillStop2.Color = connected ? Color.FromRgb(0xD9, 0xC6, 0x9A) : Color.FromRgb(0x05, 0x05, 0x05);
+        txtConnectHint.Foreground = connected ? XDarkBrush : XDimBrush;
 
 RefreshTrafficLine();
 
