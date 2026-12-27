@@ -1,0 +1,200 @@
+12-27 21:20:41.402  1809  2912 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-27 21:20:41.403  1742  2228 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-27 21:20:41.584  3460  3460 W Monkey  : args: [-p, com.v2ray.ang.x, -c, android.intent.category.LAUNCHER, 1]
+12-27 21:20:41.584  3460  3460 W Monkey  :  arg: "com.v2ray.ang.x"
+12-27 21:20:41.585  3460  3460 W Monkey  : data="com.v2ray.ang.x"
+12-27 21:20:41.706  2523  3129 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-27 21:20:41.762   833   877 V WindowManagerShell: Transition requested: android.os.BinderProxy@eecd6fb TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity } baseActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} topActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} origActivity=null realActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} numActivities=1 lastActiveTime=50216 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@57a3318} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d294171 com.v2ray.ang.ui.main.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:20:41.764   523   908 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 21:20:41.836   523   552 I ActivityManager: Start proc 3538:com.v2ray.ang.x/u0a192 for next-top-activity {com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity}
+12-27 21:20:41.865  1400  3340 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:41.910   523   561 W ProcessCpuTracker: Failed to stat(/proc/3460): android.system.ErrnoException: stat failed: ENOENT (No such file or directory)
+12-27 21:20:41.926   523  3435 I BootReceiver: Checking for fsck errors
+12-27 21:20:41.941  3538  3538 I com.v2ray.ang.x: Late-enabling -Xcheck:jni
+12-27 21:20:41.972  3538  3538 I com.v2ray.ang.x: Using CollectorTypeCC GC.
+12-27 21:20:41.973  3538  3538 W com.v2ray.ang.x: Unexpected CPU variant for x86: x86_64.
+12-27 21:20:41.973  3538  3538 W com.v2ray.ang.x: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:20:42.083  1613  2192 W SP.AiAi : Error downloading: manifests:webref-2-en-us-19071200
+12-27 21:20:42.083  1613  2192 W SP.AiAi : koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+12-27 21:20:42.157  1400  3340 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:42.170   523  2310 D CoreBackPreview: Window{c337f8 u0 Splash Screen com.v2ray.ang.x}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@95d1694, mPriority=0, mIsAnimationCallback=false}
+12-27 21:20:42.256  1400  1480 E bwfc    : Phenotype API error. Event # edax@1c9939b5, EventCode: 32 [CONTEXT service_id=51 ]
+12-27 21:20:42.256  1400  1480 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-27 21:20:42.265  1400  1480 E bwfc    : Phenotype API error. Event # edax@8ef1cf44, EventCode: 32 [CONTEXT service_id=51 ]
+12-27 21:20:42.265  1400  1480 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-27 21:20:42.310  3538  3538 W ziparchive: Unable to open '/data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/base.dm': No such file or directory
+12-27 21:20:42.310  3538  3538 W ziparchive: Unable to open '/data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/base.dm': No such file or directory
+12-27 21:20:42.394   523   540 V WindowManager: Sent Transition #8 createdAt=12-27 21:20:41.627 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity } baseActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} topActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} origActivity=null realActivity=ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity} numActivities=1 lastActiveTime=50216 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6d51242 Task{ffddaf0 #8 type=standard A=10192:com.v2ray.ang.x}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{5551253 com.v2ray.ang.ui.main.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:20:42.395   523   540 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-27 21:20:42.398   523   540 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6d51242 Task{ffddaf0 #8 type=standard A=10192:com.v2ray.ang.x}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6467d24 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{4790 Task{99ed00a #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf60d9fa sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 21:20:42.810  1613  3368 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-27 21:20:42.816  1613  3378 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-27 21:20:42.820  1613  2192 W AiAiTextClassifier: Caused by: koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+12-27 21:20:42.820  1613  2192 W AiAiTextClassifier: Caused by: koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+12-27 21:20:42.842  1613  1613 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.v2ray.ang.x], userId:[0], reason:[package is added.].
+12-27 21:20:42.999  1440  3077 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:43.030   833   927 E KeyguardUpdateMonitorLog: java.lang.Exception: Called by
+12-27 21:20:43.030   833   927 E KeyguardUpdateMonitorLog: java.lang.Exception: Called by
+12-27 21:20:43.101  1440  3077 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:43.111  3357  3484 I VoiceDataManager: Caused by: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 21:20:43.400  1046  1046 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 21:20:43.400  1046  1046 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 21:20:43.450  3538  3538 D nativeloader: Configuring clns-6 for other apk /data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/lib/x86_64:/data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.v2ray.ang.x
+12-27 21:20:43.478  1046  1046 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 21:20:43.479   981  1020 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 21:20:43.514  3538  3538 V GraphicsEnvironment: ANGLE GameManagerService for com.v2ray.ang.x: false
+12-27 21:20:43.514  3538  3538 V GraphicsEnvironment: com.v2ray.ang.x is not listed in per-application setting
+12-27 21:20:43.613  1046  1046 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 21:20:43.657   523  1815 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:43.816  3538  3538 I MMKV    : <MMKV.cpp:225::initializeMMKV> root dir: /data/user/0/com.v2ray.ang.x/files/mmkv
+12-27 21:20:43.816  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x48], /data/user/0/com.v2ray.ang.x/files/mmkv/SETTING
+12-27 21:20:43.817  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f62c4a4000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SETTING]
+12-27 21:20:43.817  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x49], /data/user/0/com.v2ray.ang.x/files/mmkv/SETTING.crc
+12-27 21:20:43.817  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f62c2f0000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SETTING.crc]
+12-27 21:20:43.832   523   595 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:43.838   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{370b885 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{532733d com.android.camera2/10145} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{3c5d732 com.google.android.as/10127} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{57a0c83 com.google.android.gm/10144} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{5196e00 com.google.android.dialer/10128} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{f580639 com.google.android.contacts/10153} BLOCKED
+12-27 21:20:43.839   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{376347e com.google.android.apps.youtube.music/10156} BLOCKED
+12-27 21:20:44.049   523  1723 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:44.090   523  1952 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:44.090   523  2019 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:44.205  3538  3538 W com.v2ray.ang.x: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-27 21:20:44.263  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x52], /data/user/0/com.v2ray.ang.x/files/mmkv/MAIN
+12-27 21:20:44.267  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628b3d000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/MAIN]
+12-27 21:20:44.268  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x53], /data/user/0/com.v2ray.ang.x/files/mmkv/MAIN.crc
+12-27 21:20:44.268  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628b3c000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/MAIN.crc]
+12-27 21:20:44.282  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x54], /data/user/0/com.v2ray.ang.x/files/mmkv/PROFILE_FULL_CONFIG
+12-27 21:20:44.289  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628aed000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/PROFILE_FULL_CONFIG]
+12-27 21:20:44.289  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x55], /data/user/0/com.v2ray.ang.x/files/mmkv/PROFILE_FULL_CONFIG.crc
+12-27 21:20:44.289  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628aec000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/PROFILE_FULL_CONFIG.crc]
+12-27 21:20:44.307  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x56], /data/user/0/com.v2ray.ang.x/files/mmkv/SERVER_AFF
+12-27 21:20:44.307  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628aeb000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SERVER_AFF]
+12-27 21:20:44.307  3538  3538 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x57], /data/user/0/com.v2ray.ang.x/files/mmkv/SERVER_AFF.crc
+12-27 21:20:44.308  3538  3538 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628aea000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SERVER_AFF.crc]
+12-27 21:20:44.328  3538  3669 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x58], /data/user/0/com.v2ray.ang.x/files/mmkv/SUB
+12-27 21:20:44.328  3538  3669 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f628a00000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SUB]
+12-27 21:20:44.328  3538  3669 I MMKV    : <MemoryFile.cpp:98::open> open fd[0x59], /data/user/0/com.v2ray.ang.x/files/mmkv/SUB.crc
+12-27 21:20:44.328  3538  3669 I MMKV    : <MemoryFile.cpp:203::mmap> mmap to address [0x72f627ffa000], oldPtr [0x0], [/data/user/0/com.v2ray.ang.x/files/mmkv/SUB.crc]
+12-27 21:20:44.611  3538  3669 W com.v2ray.ang.x: Verification of java.util.List kotlin.text.StringsKt___StringsKt.windowed(java.lang.CharSequence, int, int, boolean, kotlin.jvm.functions.Function1) took 217.815ms (335.15 bytecodes/s) (3320B approximate peak alloc)
+12-27 21:20:44.710  1400  2128 E CCTFlatFileLogStore: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:44.842   523  2308 W PackageConfigPersister: App-specific configuration not found for packageName: com.v2ray.ang.x and userId: 0
+12-27 21:20:44.858  2025  3709 E TaskWorkerFactory: java.lang.NoSuchMethodException: com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker.<init> [class android.content.Context, class androidx.work.WorkerParameters, interface com.google.common.util.concurrent.ListeningExecutorService]
+12-27 21:20:45.180  1613  2882 W AiAiFed : java.lang.IllegalArgumentException: Unsupported response code3
+12-27 21:20:45.191  1613  2880 W AiAiFed : java.lang.IllegalArgumentException: Unsupported response code3
+12-27 21:20:45.199  1613  2880 W AiAiFed : java.lang.IllegalArgumentException: Unsupported response code3
+12-27 21:20:45.291   523  1993 D CoreBackPreview: Window{82dad70 u0 com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ac173c5, mPriority=0, mIsAnimationCallback=false}
+12-27 21:20:45.783   523  3299 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-27 21:20:45.900  3538  3538 W com.v2ray.ang.x: Verification of androidx.compose.animation.SharedMutableTransformState androidx.compose.animation.EnterExitTransitionKt.trackActiveMutableState(androidx.compose.animation.core.Transition, androidx.compose.animation.SharedMutableTransformState, androidx.compose.runtime.Composer, int) took 516.944ms (367.54 bytecodes/s) (5320B approximate peak alloc)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:3002)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:3002)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:3002)
+12-27 21:20:46.104  1809  2338 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-27 21:20:46.135   523  1721 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{d2d0c52 com.google.android.gm/10144} BLOCKED
+12-27 21:20:46.395  1440  3721 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:46.521  1440  3721 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:46.799  1440  3301 I BlockstoreStorage: Clearing Blockstore Data for package com.v2ray.ang.x [CONTEXT service_id=258 ]
+12-27 21:20:46.811  3538  3681 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 21:20:47.343  1613  1613 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.v2ray.ang.x.test], userId:[0], reason:[package is added.].
+12-27 21:20:48.184   523   540 W ziparchive: Unable to open '/data/app/~~0hCh23m_fJaecxogGie32Q==/com.v2ray.ang.x-hKV6sWv_L-e4dyknyrSk9g==/base.dm': No such file or directory
+12-27 21:20:48.202   523   540 I ActivityTaskManager: Displayed com.v2ray.ang.x/com.v2ray.ang.ui.main.MainActivity for user 0: +6s567ms
+12-27 21:20:48.258   523  1438 D CoreBackPreview: Window{c337f8 u0 Splash Screen com.v2ray.ang.x EXITING}: Setting back callback null
+12-27 21:20:48.259   523  1872 W InputManager-JNI: Input channel object 'c337f8 Splash Screen com.v2ray.ang.x (client)' was disposed without first being removed with the input manager!
+12-27 21:20:48.452  3538  3538 W com.v2ray.ang.x: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-27 21:20:48.483  1400  3585 I FontLog : Package com.v2ray.ang.x has no metadata [CONTEXT service_id=132 ]
+12-27 21:20:48.611   523   537 I ImeTracker: com.v2ray.ang.x:2f75bed8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 21:20:48.613   523   537 I ImeTracker: com.v2ray.ang.x:2f75bed8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 21:20:48.660  1544  1544 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.v2ray.ang.x fieldId=0 fieldName=null extras=null}, false)
+12-27 21:20:48.708  1400  2973 W Looper  : java.lang.RuntimeException: Handler (acdu) {e737eaf} sendMessageAtTime() called with no mQueue
+12-27 21:20:48.710  1400  2973 W Looper  : java.lang.RuntimeException: Handler (acdu) {e737eaf} sendMessageAtTime() called with no mQueue
+12-27 21:20:48.776  1400  3637 I NearbyDiscovery: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:48.910   397   397 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(1549):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-27 21:20:49.749   523  2313 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{47a7822 com.google.android.settings.intelligence/10118} BLOCKED
+12-27 21:20:49.751   523   536 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{50bb2b3 com.google.android.settings.intelligence/10118} BLOCKED
+12-27 21:20:49.780  1400  2026 E dlpn    : RuntimeException while executing runnable dlqc{qze@f9cb945} with executor MoreExecutors.directExecutor()
+12-27 21:20:49.780  1400  2026 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-27 21:20:49.890  1400  1479 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:49.959  1440  3296 E constellation: java.io.IOException: AUTHENTICATION_FAILED
+12-27 21:20:50.095  3538  4124 D ProfileInstaller: Installing profile for com.v2ray.ang.x
+12-27 21:20:50.218  1440  3298 I BlockstoreStorage: Clearing Blockstore Data for package com.v2ray.ang.x.test [CONTEXT service_id=258 ]
+12-27 21:20:50.370  1786  1786 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications#com.google.android.googlequicksearchbox.pb: open failed: ENOENT (No such file or directory)
+12-27 21:20:50.370  1786  1786 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 21:20:50.395  1400  4068 I FontLog : Package com.v2ray.ang.x.test has no metadata [CONTEXT service_id=132 ]
+12-27 21:20:50.402  1440  3810 W GCM-GMS : Failed to get registration: java.io.IOException: AUTHENTICATION_FAILED
+12-27 21:20:50.552  1400  1479 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:50.696  1786  2825 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications.platform#com.google.android.googlequicksearchbox.pb: open failed: ENOENT (No such file or directory)
+12-27 21:20:50.696  1786  2825 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 21:20:50.942  1400  3637 I NearbyDiscovery: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:51.291  1048  1084 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-27 21:20:51.372   523  2263 W FileUtils: android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-27 21:20:51.407  1440  3274 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:51.433  1048  1084 W BaseSearchIndex: Error initial controller
+12-27 21:20:51.682  1440  3823 W GCM-GMS : Failed to get direct boot token: java.io.IOException: AUTHENTICATION_FAILED
+12-27 21:20:51.710  3958  4164 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-27 21:20:51.746  1400  3399 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:51.750  1400  2730 W SemanticLocation: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 148750 nanoseconds delay) for dlnx@3971b3e[status=PENDING, info=[function=[bzrs@197ad9f]]]
+12-27 21:20:51.889  1400  3399 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:51.910  1440  3274 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:51.932  1440  3810 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:51.961  1440  3810 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:52.061  1048  1084 W BaseSearchIndex: Error initial controller
+12-27 21:20:52.279  3538  3557 I com.v2ray.ang.x: Background concurrent copying GC freed 62133(4536KB) AllocSpace objects, 2(40KB) LOS objects, 49% free, 6574KB/12MB, paused 78us,7us total 166.464ms
+12-27 21:20:52.294  1613  1613 I AiAiEcho: AppFetcherImpl onPackageChanged com.v2ray.ang.x.test.
+12-27 21:20:52.299  1613  2914 I AiAiEcho: AppIndexer Package:[com.v2ray.ang.x.test] UserProfile:[0] Enabled:[true].
+12-27 21:20:52.300  1613  2914 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.v2ray.ang.x.test], userId:[0], reason:[package is updated.].
+12-27 21:20:52.678  3958  4142 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:52.999  1786  1786 E A       : onError
+12-27 21:20:52.999  1786  1786 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-27 21:20:52.999  1786  1786 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-27 21:20:52.999  1786  1786 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-27 21:20:53.036  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-27 21:20:53.036  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-27 21:20:53.258  1048  1084 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 21:20:53.915  1400  3340 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:54.018  1400  4251 E bwel    : java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{1b44c4f com.google.android.googlequicksearchbox/10132} BLOCKED
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{d1ebfdc com.google.android.gm/10144} BLOCKED
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{4b4e8e5 com.google.android.devicelockcontroller/10186} BLOCKED
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{61b1fba com.google.android.rkpdapp/10178} BLOCKED
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{1135e6b com.google.android.settings.intelligence/10118} BLOCKED
+12-27 21:20:54.136   523   575 I AppsFilter: interaction: PackageSetting{f6f89fc com.v2ray.ang.x.test/10193} -> PackageSetting{15c73fc com.google.android.projection.gearhead/10123} BLOCKED
+12-27 21:20:54.222  1400  3340 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:54.362  4414  4439 E IndexablesProvider: Provider querying exception:
+12-27 21:20:54.362  4414  4439 E IndexablesProvider: java.lang.IllegalStateException: We should initialize FormFactorUtils before getting instance.
+12-27 21:20:54.537  1046  1046 D CarrierSvcBindHelper: onPackageModified: com.v2ray.ang.x
+12-27 21:20:54.605  1046  1353 D ImsResolver: maybeAddedImsService, packageName: com.v2ray.ang.x
+12-27 21:20:54.709  1400  3340 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-27 21:20:54.709  1400  3340 W GLSUser : java.io.IOException: Invalid device key response.
+12-27 21:20:55.182  4332  4463 W BugleRcs: android.content.pm.PackageManager$NameNotFoundException: com.google.android.ims
+12-27 21:20:56.093  1400  2026 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/default_model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-27 21:20:56.093  1400  2026 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 21:20:56.170  1400  2026 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-27 21:20:56.170  1400  2026 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 21:20:56.202  1613  2852 E AstreaHttpConnection: Service error while downloading from url='https://gstatic.com/matchmaker/tclib_models/actions/v104/en-us/tc_model_e202592534082c01f9642f709a627dd9.zip'
+12-27 21:20:56.404   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:56.651  1400  2026 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-27 21:20:56.651  1400  2026 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 21:20:57.052   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:57.181  1440  3694 W PhenotypeRegOp: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 21:20:57.299   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:57.915  1613  2852 E AstreaHttpConnection: Service error while downloading from url='https://storage.googleapis.com/captions/sound_recognition_v1.zip'
+12-27 21:20:57.939   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:58.144  1440  3693 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:58.229  1440  3693 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 21:20:58.465   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:58.664  1440  3274 E enyj    : java.lang.RuntimeException: ManagedChannel allocation site
+12-27 21:20:58.665  1440  3274 E enyj    : java.lang.RuntimeException: ManagedChannel allocation site
+12-27 21:20:58.757   523   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.v2ray.ang.x/com.v2ray.ang.receiver.WidgetProvider} won't be persisted.
+12-27 21:20:58.935  1440  4029 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-27 21:20:58.935  1440  4029 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-27 21:20:58.935  1440  4029 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-27 21:20:58.935  1440  4029 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-27 21:20:58.935  1440  4029 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-27 21:20:58.935  1440  4029 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-27 21:20:58.983  1440  3302 W PeoplePU: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.gms/com.google.android.gms.people.sync.focus.ContactsSyncAdapterService}
+12-27 21:20:59.524  1440  4545 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
