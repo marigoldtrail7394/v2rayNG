@@ -92,6 +92,44 @@
                 <Setter Property="Margin" Value="2" />
                 <Setter Property="Padding" Value="22,8" />
                 <Setter Property="FontSize" Value="14" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.85" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.7" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="XSwitch" TargetType="ToggleButton">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="track" Width="46" Height="26" Background="#050505" BorderBrush="#33302A" BorderThickness="1" CornerRadius="13">
+                                <Ellipse x:Name="thumb" Width="18" Height="18" Margin="3,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="#8B8474" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="track" Property="Background" Value="#E8DCC3" />
+                                    <Setter TargetName="track" Property="BorderBrush" Value="#E8DCC3" />
+                                    <Setter TargetName="thumb" Property="Fill" Value="#171410" />
+                                    <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                    <Setter TargetName="thumb" Property="Margin" Value="0,0,3,0" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Window.Resources>
@@ -645,7 +683,7 @@
                                         <TextBlock FontSize="15" FontWeight="Bold" Foreground="{StaticResource XText}" Text="TUN" />
                                         <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="Routes all system traffic through the server; requires running as Administrator." TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <ToggleButton x:Name="togTunSettings" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <ToggleButton x:Name="togTunSettings" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource XSwitch}" />
                                 </Grid>
                                 <TextBlock x:Name="txtInboundInfo" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="" TextWrapping="Wrap" />
                             </StackPanel>
@@ -660,7 +698,7 @@
                                         <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource XSub}" Text="Iran and local traffic go direct (no data usage), ads are blocked, everything else uses the server." TextWrapping="Wrap" />
                                         <TextBlock x:Name="txtDataSaverState" Margin="0,3,0,0" FontSize="12" Foreground="{StaticResource XAccent}" Text="" />
                                     </StackPanel>
-                                    <ToggleButton x:Name="togDataSaver" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <ToggleButton x:Name="togDataSaver" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource XSwitch}" />
                                 </Grid>
                             </StackPanel>
                         </Border>
