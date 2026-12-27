@@ -3,24 +3,13 @@ set -x
 APK=$(find V2rayNG/app/build/outputs/apk -name '*x86_64*.apk' | head -n 1)
 echo "APK=$APK"
 adb install -r "$APK" || exit 1
+TESTAPK=$(find V2rayNG/app/build/outputs/apk -path '*androidTest*' -name '*.apk' | head -n 1)
+echo "TESTAPK=$TESTAPK"
+adb install -r "$TESTAPK" || exit 1
+adb shell am instrument -w -e class com.v2ray.ang.SeedScreenshotTest com.v2ray.ang.x.test/androidx.test.runner.AndroidJUnitRunner
 adb shell pm grant com.v2ray.ang.x android.permission.POST_NOTIFICATIONS || true
 adb shell monkey -p com.v2ray.ang.x -c android.intent.category.LAUNCHER 1
 sleep 8
-# Import three dummy configs so the servers list shows names/rows.
-python3 - <<'PY'
-import subprocess, urllib.parse, time
-cfgs = [
- "vless://11111111-1111-4111-8111-111111111111@nl1.example.com:443?encryption=none&security=tls&sni=nl1.example.com&type=tcp#Netherlands-Amsterdam-01",
- "vless://22222222-2222-4222-8222-222222222222@de1.example.com:443?encryption=none&security=tls&sni=de1.example.com&type=ws&path=%2Fws#Germany-Frankfurt-02",
- "trojan://dummy-password@fi1.example.com:443?security=tls&sni=fi1.example.com&type=tcp#Finland-Helsinki-03",
-]
-for c in cfgs:
-    url = "v2rayng://install-config?url=" + urllib.parse.quote(c, safe="")
-    # adb shell re-parses the command; escape & so the query survives.
-    subprocess.run(["adb","shell","am","start","-a","android.intent.action.VIEW","-d","'" + url + "'"])
-    time.sleep(4)
-PY
-sleep 5
 adb shell screencap -p /sdcard/home.png
 adb pull /sdcard/home.png screenshot-v11-home.png
 # Tap Servers tab via uiautomator bounds

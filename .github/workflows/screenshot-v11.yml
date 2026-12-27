@@ -57,7 +57,7 @@ jobs:
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew :app:assemblePlaystoreDebug -PABI_FILTERS=x86_64
+        ./gradlew :app:assemblePlaystoreDebug :app:assemblePlaystoreDebugAndroidTest -PABI_FILTERS=x86_64
         find app/build/outputs/apk -name '*.apk' -exec ls -la {} +
     - name: Emulator screenshots
       uses: reactivecircus/android-emulator-runner@v2
