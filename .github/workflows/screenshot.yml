@@ -1,0 +1,100 @@
+name: screenshot v2rayNG X windows
+on:
+  push:
+    branches: [screenshot-x]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: windows-latest
+    steps:
+      - name: Download built app release asset
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/marigoldtrail7394/v2rayNG/releases/download/x-v2-4/v2rayNG-X-windows-x64-v2.zip" -OutFile app.zip
+          Expand-Archive app.zip -DestinationPath app -Force
+          Get-ChildItem app -Recurse -Filter v2rayN.exe | Select-Object FullName
+      - name: Launch and screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public class Win {
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L,T,R,B; }
+          }
+          "@
+          $exe = (Get-ChildItem app -Recurse -Filter v2rayN.exe | Select-Object -First 1).FullName
+          Write-Host "EXE: $exe"
+          $p = Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          $deadline = (Get-Date).AddSeconds(90)
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 3
+            $p.Refresh()
+            if ($p.HasExited) { throw "app exited early code $($p.ExitCode)" }
+            if ($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle) { break }
+          }
+          Write-Host "Title: $($p.MainWindowTitle) Handle: $($p.MainWindowHandle)"
+          Start-Sleep -Seconds 8
+          function Shot($name) {
+            $p.Refresh()
+            [Win]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
+            [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+            Start-Sleep -Seconds 2
+            $r = New-Object Win+RECT
+            [Win]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
+            $w = $r.R - $r.L; $h = $r.B - $r.T
+            Write-Host "$name rect $($r.L),$($r.T) ${w}x${h}"
+            if ($w -lt 50 -or $h -lt 50) { throw "bad window rect" }
+            $bmp = New-Object System.Drawing.Bitmap($w, $h)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)
+            $bmp.Save("$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Get-Item "$name.png" | Select-Object Name, Length
+          }
+          Shot "screenshot-home"
+          # Try clicking Servers / Settings tabs by UI Automation name
+          foreach ($tab in @(@("سرورها","screenshot-servers"), @("تنظیمات","screenshot-settings"))) {
+            try {
+              $root = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+              $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $tab[0])
+              $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+              if ($el) {
+                $pt = $el.GetClickablePoint()
+                Write-Host "Click $($tab[0]) at $pt"
+                Add-Type -AssemblyName System.Windows.Forms
+                [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point([int]$pt.X, [int]$pt.Y)
+                Start-Sleep -Milliseconds 500
+                $sig = '[DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);'
+                $m = Add-Type -MemberDefinition $sig -Name Mouse -Namespace W -PassThru
+                $m::mouse_event(0x0002,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 120; $m::mouse_event(0x0004,0,0,0,[IntPtr]::Zero)
+                Start-Sleep -Seconds 3
+                Shot $tab[1]
+              } else { Write-Host "Tab not found: $($tab[0])" }
+            } catch { Write-Host "Tab $($tab[0]) failed: $_" }
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshot-*.png
+          if-no-files-found: error
+      - name: Commit screenshots to branch
+        shell: pwsh
+        run: |
+          git config user.name "ci"; git config user.email "ci@localhost"
+          git init shotrepo; Set-Location shotrepo
+          git checkout --orphan screenshot-out
+          Copy-Item ../screenshot-*.png .
+          git add *.png; git commit -m "screenshots $env:GITHUB_RUN_NUMBER" --quiet
+          git remote add origin "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git"
+          git push --force origin screenshot-out
+        env:
+          GH_TOKEN: ${{ github.token }}
