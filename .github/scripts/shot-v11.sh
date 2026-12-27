@@ -10,8 +10,8 @@ sleep 8
 python3 - <<'PY'
 import subprocess, urllib.parse, time
 cfgs = [
- "vless://11111111-1111-4111-8111-111111111111@nl1.example.com:443?encryption=none&security=reality&sni=www.microsoft.com&fp=chrome&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=abcd&type=tcp#Netherlands-Amsterdam-01",
- "vless://22222222-2222-4222-8222-222222222222@de1.example.com:443?encryption=none&security=reality&sni=www.microsoft.com&fp=chrome&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=abcd&type=tcp#Germany-Frankfurt-02",
+ "vless://11111111-1111-4111-8111-111111111111@nl1.example.com:443?encryption=none&security=tls&sni=nl1.example.com&type=tcp#Netherlands-Amsterdam-01",
+ "vless://22222222-2222-4222-8222-222222222222@de1.example.com:443?encryption=none&security=tls&sni=de1.example.com&type=ws&path=%2Fws#Germany-Frankfurt-02",
  "trojan://dummy-password@fi1.example.com:443?security=tls&sni=fi1.example.com&type=tcp#Finland-Helsinki-03",
 ]
 for c in cfgs:
