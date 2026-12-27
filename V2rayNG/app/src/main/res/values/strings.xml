@@ -577,6 +577,11 @@
     <string name="x_best_server_found">Fastest server selected: %1$s (%2$d ms)</string>
     <string name="x_best_server_none">No reachable server found</string>
     <string name="x_ping">Ping</string>
+    <string name="x_ping_now">Ping now</string>
+    <string name="x_ping_now_sub">Live ping of the connected config</string>
+    <string name="x_ping_now_disconnected">Connect first, then ping anytime</string>
+    <string name="x_quality_test">Quality test &amp; sort</string>
+    <string name="x_quality_score">Quality %1$d/100</string>
     <string name="x_connection_time">Connection time</string>
     <string name="x_servers">Servers</string>
     <string name="x_home">Home</string>

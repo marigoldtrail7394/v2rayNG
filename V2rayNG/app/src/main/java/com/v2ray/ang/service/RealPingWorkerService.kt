@@ -7,7 +7,10 @@ import com.v2ray.ang.dto.RealPingEvent
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.isNotNullEmpty
+import com.v2ray.ang.AppConfig
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.QualityScoreManager
+import com.v2ray.ang.handler.QualityScoring
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SpeedtestManager
 import kotlinx.coroutines.CancellationException
@@ -46,6 +49,7 @@ class RealPingWorkerService(
     private val context: Context,
     private val guids: List<String>,
     private val onlyTcp: Boolean = false,
+    private val qualityMode: Boolean = false,
     private val onEvent: (RealPingEvent) -> Unit = {}
 ) {
     private val job = SupervisorJob()
@@ -62,7 +66,11 @@ class RealPingWorkerService(
             scope.launch {
                 runningCount.incrementAndGet()
                 try {
-                    val result = if (onlyTcp) startTcping(guid) else startRealPing(guid)
+                    val result = when {
+                        onlyTcp -> startTcping(guid)
+                        qualityMode -> startQualityProbe(guid)
+                        else -> startRealPing(guid)
+                    }
                     if (scope.isActive) {
                         onEvent(RealPingEvent.Result(guid, result))
                     }
@@ -129,6 +137,39 @@ class RealPingWorkerService(
         }
         return RealPingExecutionLimiter.run(config.configType) {
             CoreNativeManager.measureOutboundDelay(configResult.content, SettingsManager.getDelayTestUrl())
+        }
+    }
+
+    /**
+     * Quality probe: three repeated real-delay probes (success rate +
+     * jitter) plus one small real payload fetch (throughput), scored and
+     * persisted by [QualityScoreManager]. Payload is tiny on purpose:
+     * 32 KB normally, 4 KB with data saver on, so testing a full group
+     * stays cheap. Returns the median delay for the existing delay UI.
+     */
+    private suspend fun startQualityProbe(guid: String): Long {
+        val config = MmkvManager.decodeServerConfig(guid) ?: return -1L
+        val configResult = CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
+        if (!configResult.status) {
+            QualityScoreManager.recordProbe(config, listOf(-1L, -1L, -1L), -1L, 0)
+            return -1L
+        }
+        val dataSaver = MmkvManager.decodeSettingsBool(AppConfig.PREF_X_DATA_SAVER, false)
+        val payloadBytes = if (dataSaver) 4_096 else 32_768
+        val payloadUrl = "https://speed.cloudflare.com/__down?bytes=$payloadBytes"
+        return RealPingExecutionLimiter.run(config.configType) {
+            val samples = List(3) {
+                CoreNativeManager.measureOutboundDelay(
+                    configResult.content, SettingsManager.getDelayTestUrl()
+                )
+            }
+            val payloadMillis = if (samples.any { it > 0L }) {
+                CoreNativeManager.measureOutboundDelay(configResult.content, payloadUrl)
+            } else -1L
+            QualityScoreManager.recordProbe(config, samples, payloadMillis, payloadBytes)
+            val successes = samples.filter { it > 0L }
+            if (successes.isEmpty()) -1L
+            else QualityScoring.median(successes).toLong()
         }
     }
 

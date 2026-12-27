@@ -582,13 +582,20 @@ object AngConfigManager {
         val serverList = MmkvManager.decodeServerList(subId)
         if (serverList.isEmpty()) return
 
+        // Best first: decayed real quality score when measured, then
+        // lowest delay. Untested/failed configs sink to the bottom.
         val sorted = serverList
             .map { guid ->
                 val delay =
                     MmkvManager.decodeServerAffiliationInfo(guid)?.testDelayMillis ?: 0L
-                guid to if (delay <= 0L) Long.MAX_VALUE else delay
+                val profile = MmkvManager.decodeServerConfig(guid)
+                val quality = profile?.let { QualityScoreManager.displayScore(it) } ?: -1
+                Triple(guid, quality, if (delay <= 0L) Long.MAX_VALUE else delay)
             }
-            .sortedBy { it.second }
+            .sortedWith(
+                compareByDescending<Triple<String, Int, Long>> { it.second }
+                    .thenBy { it.third }
+            )
             .map { it.first }
             .toMutableList()
         MmkvManager.encodeServerList(sorted, subId)

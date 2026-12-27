@@ -37,6 +37,7 @@ enum class MainMoreMenuAction(@StringRes val labelRes: Int, @DrawableRes val ico
     SortByTestResults(R.string.title_sort_by_test_results, R.drawable.ic_expand_more_24dp),
     TestAll(R.string.title_ping_all_server, R.drawable.ic_flash_on_24dp),
     TestAllRealPing(R.string.title_real_ping_all_server, R.drawable.ic_power_24dp),
+    QualityTest(R.string.x_quality_test, R.drawable.ic_flash_on_24dp),
     UpdateSubscriptions(R.string.title_sub_update, R.drawable.ic_cloud_download_24dp)
 }
 

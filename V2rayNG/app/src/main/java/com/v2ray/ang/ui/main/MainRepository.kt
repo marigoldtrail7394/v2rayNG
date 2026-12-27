@@ -19,6 +19,7 @@ import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.enums.RoutingType
 import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.QualityScoreManager
 import com.v2ray.ang.handler.AppLocaleManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
@@ -219,6 +220,13 @@ class MainRepository(
             TestServiceMessage(key = AppConfig.MSG_MEASURE_CONFIG_CANCEL)
         )
     }
+
+    override fun encodeTestDelay(guid: String, delayMillis: Long) {
+        MmkvManager.encodeServerTestDelayMillis(guid, delayMillis)
+    }
+
+    override fun qualityScoreOf(profile: com.v2ray.ang.dto.entities.ProfileItem): Int? =
+        QualityScoreManager.displayScore(profile)
 
     override fun testCurrentServerRealPing(requestId: String) {
         MessageHelper.sendMsg2ServiceForResult(app, AppConfig.MSG_MEASURE_DELAY, requestId) { handled ->

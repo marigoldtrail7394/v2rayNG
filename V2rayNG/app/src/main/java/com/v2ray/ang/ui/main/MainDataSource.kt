@@ -60,6 +60,8 @@ interface MainDataSource : Closeable {
     fun sendMsg2TestService(msg: TestServiceMessage, requestId: String? = null)
     fun cancelAllPing()
     fun testCurrentServerRealPing(requestId: String)
+    fun encodeTestDelay(guid: String, delayMillis: Long)
+    fun qualityScoreOf(profile: ProfileItem): Int?
 
     fun isDataSaverEnabled(): Boolean
     fun setDataSaverEnabled(enabled: Boolean)

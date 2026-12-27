@@ -406,7 +406,11 @@ private fun ServerListItem(
             Column(Modifier.weight(1f)) {
                 Text(
                     row.remarks,
+                    // Explicit white (was rendering black/unreadable) and
+                    // slightly smaller so the name reads at a glance.
+                    color = androidx.compose.ui.graphics.Color.White,
                     style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         lineBreak = LineBreak.Paragraph
                     ),
@@ -421,11 +425,21 @@ private fun ServerListItem(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (testResult.isNotEmpty()) {
+            Column(horizontalAlignment = Alignment.End) {
+                if (testResult.isNotEmpty()) {
+                    Text(
+                        testResult,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
+                        maxLines = 1
+                    )
+                }
                 Text(
-                    testResult,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
+                    text = row.qualityScore?.let {
+                        stringResource(R.string.x_quality_score, it)
+                    } ?: "—",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
             }

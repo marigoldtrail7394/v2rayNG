@@ -125,6 +125,15 @@ fun MainHero(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
+        // Live ping result stays visible on Home after tapping Ping now.
+        if (uiState.status is MainStatus.ConnectionTest) {
+            Text(
+                text = displayText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = primary,
+                textAlign = TextAlign.Center
+            )
+        }
         Text(
             text = if (isRunning) stringResource(R.string.x_tap_to_disconnect)
             else stringResource(R.string.x_tap_to_connect),
@@ -189,6 +198,55 @@ fun MainHero(
                     }
                 }
                 DelayText(delayMillis = uiState.selectedDelayMillis)
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        // Explicit live-ping button for the connected config, anytime.
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = isRunning && !uiState.isTesting) {
+                    onAction(MainAction.TestCurrentServer)
+                }
+                .semantics { role = Role.Button },
+            shape = RoundedCornerShape(999.dp),
+            color = if (isRunning) primary.copy(alpha = 0.16f)
+            else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                if (isRunning) primary.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.outlineVariant
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(vertical = 11.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (uiState.isTesting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        color = primary,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(Modifier.size(8.dp))
+                }
+                Text(
+                    text = stringResource(R.string.x_ping_now),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isRunning) primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    text = stringResource(
+                        if (isRunning) R.string.x_ping_now_sub
+                        else R.string.x_ping_now_disconnected
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

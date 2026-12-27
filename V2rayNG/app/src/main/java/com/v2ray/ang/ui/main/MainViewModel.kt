@@ -59,8 +59,18 @@ private fun applyTestDelayResults(
  * Fastest reachable server by measured real delay. Untested (0) and
  * failed (negative) results never win; ties keep list order.
  */
-internal fun selectFastestServer(servers: List<ServersCache>): ServersCache? =
-    servers.filter { it.testDelayMillis > 0L }.minByOrNull { it.testDelayMillis }
+internal fun selectFastestServer(servers: List<ServersCache>): ServersCache? {
+    // Real quality score wins when measured (a flaky low-ping config must
+    // not beat a steady one); otherwise fall back to lowest delay.
+    val scored = servers.filter { (it.qualityScore ?: -1) >= 0 && it.testDelayMillis > 0L }
+    if (scored.isNotEmpty()) {
+        return scored.maxWithOrNull(
+            compareBy<ServersCache> { it.qualityScore ?: -1 }
+                .thenByDescending { it.testDelayMillis }
+        )
+    }
+    return servers.filter { it.testDelayMillis > 0L }.minByOrNull { it.testDelayMillis }
+}
 
 private fun applyTestDelayResultsToRows(
     rows: List<ServerRowUiModel>,
@@ -158,7 +168,16 @@ class MainViewModel(
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
             is MainServiceEvent.MeasureDelayResult -> {
                 if (!uiState.value.isRunning || !testRequests.completeCurrent(event.requestId)) return
-                _uiState.update { it.copy(isTesting = testRequests.isTesting, status = MainStatus.ConnectionTest(event.result)) }
+                uiState.value.selectedGuid?.let { guid ->
+                    dataSource.encodeTestDelay(guid, event.result.delayMillis)
+                }
+                _uiState.update {
+                    it.copy(
+                        isTesting = testRequests.isTesting,
+                        status = MainStatus.ConnectionTest(event.result),
+                        selectedDelayMillis = event.result.delayMillis,
+                    )
+                }
             }
 
             is MainServiceEvent.MeasureConfigSuccess -> {
@@ -290,6 +309,7 @@ class MainViewModel(
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
             MainAction.TestAllServers -> testAllRealPing(true)
             MainAction.TestRealAllServers -> testAllRealPing()
+            MainAction.TestQualityServers -> testAllRealPing(qualityMode = true)
             MainAction.SelectBestServer -> selectBestServer()
             MainAction.BestServerHandled -> _uiState.update { it.copy(bestServerReadyGuid = null) }
             is MainAction.SetDataSaver -> {
@@ -377,7 +397,8 @@ class MainViewModel(
             ServersCache(
                 guid = guid,
                 profile = profile.copy(),
-                testDelayMillis = affiliation?.testDelayMillis ?: 0L
+                testDelayMillis = affiliation?.testDelayMillis ?: 0L,
+                qualityScore = dataSource.qualityScoreOf(profile)
             )
         }
 
@@ -881,7 +902,7 @@ class MainViewModel(
         }
     }
 
-    fun testAllRealPing(onlyTcp: Boolean = false) {
+    fun testAllRealPing(onlyTcp: Boolean = false, qualityMode: Boolean = false) {
         cancelAllPing()
         val groupId = uiState.value.selectedGroupId
         val servers = currentServers()
@@ -906,7 +927,8 @@ class MainViewModel(
             key = AppConfig.MSG_MEASURE_CONFIG_START,
             subscriptionId = groupId,
             serverGuids = if (keywordFilter.isNotEmpty()) serverGuids else emptyList(),
-            onlyTcp = onlyTcp
+            onlyTcp = onlyTcp,
+            qualityMode = qualityMode
         )
         _uiState.update {
             it.copy(
@@ -957,7 +979,7 @@ class MainViewModel(
         toast(R.string.x_best_server_testing)
         // testAllRealPing() cancels any previous test first, which clears
         // pendingBestServerSelection, so set the flag after starting it.
-        testAllRealPing(onlyTcp = false)
+        testAllRealPing(onlyTcp = false, qualityMode = true)
         pendingBestServerSelection = true
     }
 
@@ -966,7 +988,9 @@ class MainViewModel(
         if (pendingBestServerSelection) {
             pendingBestServerSelection = false
             val best = selectFastestServer(
-                mutableServerGroupState(request.groupId).value.servers
+                mutableServerGroupState(request.groupId).value.servers.map { server ->
+                    server.copy(qualityScore = dataSource.qualityScoreOf(server.profile))
+                }
             )
             if (best == null) {
                 toastError(R.string.x_best_server_none)
@@ -984,6 +1008,9 @@ class MainViewModel(
         refreshSelectedServerInfo(_uiState.value.selectedGuid)
         resetTestStatus()
         viewModelScope.launch(ioDispatcher) {
+            // Auto-sort best-first after every ping/quality test; the user
+            // never has to tap Sort. Quality score first, then delay.
+            sortByTestResultsInternal()
             cacheMutex.withLock { groupDataCache.clear() }
             reloadAllGroups(_uiState.value.groups.map { it.id })
         }
