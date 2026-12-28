@@ -1,0 +1,37 @@
+name: AutoClicker v4
+on:
+  push:
+    branches: [autoclicker-v4]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build unsigned release
+        run: gradle :app:assembleRelease --stacktrace
+      - name: Emulator install + screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r app/build/outputs/apk/release/app-release-unsigned.apk
+            adb shell am start -n com.reyhon.autoclicker/.MainActivity
+            sleep 5
+            adb exec-out screencap -p > screenshot-v4-home.png
+            adb shell dumpsys package com.reyhon.autoclicker | grep -E 'versionCode|versionName' | head -2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autoclicker-v4
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            screenshot-v4-home.png

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">کلیکر</string>
+    <string name="service_desc">کلیک خودکار روی نقطه‌هایی که خودت انتخاب می‌کنی، با سرعتی که خودت تعیین می‌کنی.</string>
+</resources>
