@@ -3,9 +3,12 @@ on:
   push:
     branches: [autoclicker-v4]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,19 +20,39 @@ jobs:
           gradle-version: '8.7'
       - name: Build unsigned release
         run: gradle :app:assembleRelease --stacktrace
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Emulator install + screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
-          profile: pixel_6
+          target: google_apis
+          profile: Nexus 6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r app/build/outputs/apk/release/app-release-unsigned.apk
             adb shell am start -n com.reyhon.autoclicker/.MainActivity
             sleep 5
             adb exec-out screencap -p > screenshot-v4-home.png
             adb shell dumpsys package com.reyhon.autoclicker | grep -E 'versionCode|versionName' | head -2
+      - name: Publish output branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/out/ || true
+          cp screenshot-v4-home.png /tmp/out/ || true
+          cd /tmp/out
+          git init -b autoclicker-v4-output -q
+          git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm output
+          git push -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git autoclicker-v4-output
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: autoclicker-v4
           path: |
