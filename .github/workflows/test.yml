@@ -1,0 +1,38 @@
+name: AutoClicker test
+on:
+  push:
+    branches: [autoclicker-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Enable KVM
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: Emulator install test
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_6
+        disable-animations: true
+        script: bash .github/scripts/test.sh
+    - name: Publish results
+      if: always()
+      run: |
+        ls -la
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        mkdir -p /tmp/out && cp screenshot-v2-home.png install-result.txt /tmp/out/ 2>/dev/null || true
+        git checkout --orphan autoclicker-shot
+        find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+        cp /tmp/out/* . 2>/dev/null || echo none > FAILED.txt
+        git add -A
+        git commit -m "autoclicker v2 emulator test"
+        git push -f origin autoclicker-shot
